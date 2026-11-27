@@ -1236,6 +1236,127 @@ body.game-on { overflow: hidden; }
   .player__controls button { width: 40px; height: 28px; }
 }
 
+/* ============ Intro: rebobinar el cassette con un lápiz ============ */
+.rewind {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(#ffd1e6 1.5px, transparent 2px) 0 0 / 18px 18px,
+    linear-gradient(#2a0845, #6441a5 60%, #ff7eb9);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.rewind.is-dragging { cursor: grabbing; }
+.rewind.is-out { opacity: 0; transition: opacity .7s steps(7); pointer-events: none; }
+.rewind__title {
+  font-family: var(--pixel-font);
+  font-size: 15px;
+  line-height: 1.6;
+  color: #ffe27a;
+  text-shadow: 3px 3px 0 #c2185b;
+}
+.rewind__sub { font-size: 25px; line-height: 1; }
+.rewind__stage {
+  position: relative;
+  font-size: min(22px, calc((100vw - 48px) / 15));
+  margin: 18px 0 70px;
+}
+.rewind__cass { --c: #ff5fa2; --s: #ffd23f; }
+.rewind__cass .cassette__name { font-size: 1.6em; top: .75em; }
+.rewind__cass .reel { transition: box-shadow .1s; }
+.rewind__tape {
+  position: absolute;
+  left: 18%;
+  width: 64%;
+  top: calc(100% - .5em);
+  height: 4.6em;
+  overflow: visible;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+.rewind__ring {
+  position: absolute;
+  width: 6em; height: 6em;
+  margin: -3em 0 0 -3em;
+  border: .22em dashed #ffe27a;
+  border-radius: 50%;
+  animation: raysSpin 3s steps(12) infinite reverse;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.rewind__ring.is-off { opacity: 0; }
+.rewind__pencil { position: absolute; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.rewind__pencil svg {
+  position: absolute;
+  left: 0; top: -.53em;
+  width: 9em; height: 1.06em;
+  shape-rendering: crispEdges;
+  filter: drop-shadow(3px 3px 0 rgba(43, 10, 61, .55));
+}
+.rewind__meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--pixel-font);
+  font-size: 9px;
+}
+.rewind__bar {
+  width: 150px; height: 16px;
+  border: 3px solid #fff;
+  background: #2b0a3d;
+}
+.rewind__bar i {
+  display: block;
+  width: 0; height: 100%;
+  background: repeating-linear-gradient(90deg, #ff5fa2 0 6px, #ffd23f 6px 8px);
+}
+.rewind__count {
+  font-family: var(--retro-font);
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 3px;
+  padding: 0 5px;
+  color: #16351d;
+  background: #9fe0a8;
+  border: 3px solid #fff;
+}
+.rewind__hint { font-size: 19px; color: #ffd1e6; }
+.rewind__spin {
+  font-family: var(--pixel-font);
+  font-size: 11px;
+  padding: 11px 16px;
+  color: #fff;
+  background: #ff5fa2;
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  cursor: pointer;
+  touch-action: none;
+}
+.rewind__spin.is-down { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.rewind__skip {
+  position: absolute;
+  top: 12px; right: 12px;
+  font-family: var(--pixel-font);
+  font-size: 9px;
+  padding: 6px 8px;
+  color: #fff;
+  background: none;
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+.rewind.is-done .rewind__title { animation: blink .5s steps(1) 3; }
+
 /* ============ Controles del juego ============ */
 .game__pad {
   position: absolute;
@@ -1362,6 +1483,48 @@ body.game-on { overflow: hidden; }
 </style>
 </head>
 <body class="game-on">
+
+  <!-- Intro: rebobinar el cassette con un lápiz -->
+  <div class="rewind" id="rewind">
+    <button class="rewind__skip" id="rwSkip">saltar »</button>
+    <p class="rewind__title" id="rwTitle">¡UPS! LA CINTA<br>SE ENREDÓ</p>
+    <p class="rewind__sub" id="rwSub">Rebobínenla girando el lápiz ↻</p>
+    <div class="rewind__stage" id="rwStage">
+      <div class="cassette rewind__cass">
+        <div class="cassette__label"><span class="cassette__name">♥ 16 años ♥</span></div>
+        <div class="cassette__win"><i class="reel" id="rwReelL"></i><i class="reel" id="rwReelR"></i></div>
+        <div class="cassette__foot"></div>
+      </div>
+      <svg class="rewind__tape" id="rwTape" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M8 0 C 0 22, 30 30, 22 44 S 40 62, 52 46 S 70 20, 62 36 S 84 58, 92 0" fill="none" stroke="#7a4a2a" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M8 0 C 0 22, 30 30, 22 44 S 40 62, 52 46 S 70 20, 62 36 S 84 58, 92 0" fill="none" stroke="#b07848" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      <div class="rewind__ring" id="rwRing"></div>
+      <div class="rewind__pencil" id="rwPencil">
+        <svg viewBox="0 0 60 7" aria-hidden="true">
+          <rect x="0" y="3" width="2" height="1" fill="#2b0a3d"/>
+          <rect x="1" y="2" width="1" height="3" fill="#2b0a3d"/>
+          <rect x="2" y="2" width="2" height="3" fill="#f3c48a"/>
+          <rect x="4" y="1" width="3" height="5" fill="#f3c48a"/>
+          <rect x="7" y="0" width="40" height="7" fill="#ffd23f"/>
+          <rect x="7" y="0" width="40" height="2" fill="#ffe98a"/>
+          <rect x="7" y="5" width="40" height="2" fill="#e0a800"/>
+          <rect x="47" y="0" width="5" height="7" fill="#d9d3e6"/>
+          <rect x="48" y="0" width="1" height="7" fill="#8a8299"/>
+          <rect x="50" y="0" width="1" height="7" fill="#8a8299"/>
+          <rect x="52" y="0" width="7" height="7" fill="#ff8fc0"/>
+          <rect x="52" y="5" width="7" height="2" fill="#e0408a"/>
+        </svg>
+      </div>
+    </div>
+    <div class="rewind__meter">
+      <span>REBOBINANDO</span>
+      <div class="rewind__bar"><i id="rwBar"></i></div>
+      <b class="rewind__count" id="rwCount">000</b>
+    </div>
+    <p class="rewind__hint" id="rwHint">arrastren en círculos alrededor del lápiz<br>o mantengan presionado el botón</p>
+    <button class="rewind__spin" id="rwSpin">↺ GIRAR</button>
+  </div>
 
   <!-- Mini juego de entrada: el carrito lleva la carta al buzón -->
   <div class="game" id="game">
@@ -1965,7 +2128,7 @@ loadTrack(0, false);
 // La música arranca cuando tocan START (ver mini juego)
 
 const firstInteraction = (e) => {
-  if (e.target.closest && e.target.closest(".player, .game, .cd-icon")) return;
+  if (e.target.closest && e.target.closest(".player, .game, .cd-icon, .rewind")) return;
   startMusic();
   removeEventListener("pointerdown", firstInteraction);
   removeEventListener("keydown", firstInteraction);
@@ -2719,6 +2882,133 @@ albumView.addEventListener("pointerup", (e) => {
 });
 showPhoto(0);
 startAlbumAuto();
+
+
+// ============ Intro: rebobinar el cassette con un lápiz ============
+(function rewindIntro() {
+  const rw = document.getElementById("rewind");
+  if (!rw) return;
+  const stage = document.getElementById("rwStage");
+  const reelL = document.getElementById("rwReelL");
+  const reelR = document.getElementById("rwReelR");
+  const pencil = document.getElementById("rwPencil");
+  const ring = document.getElementById("rwRing");
+  const tape = document.getElementById("rwTape");
+  const bar = document.getElementById("rwBar");
+  const count = document.getElementById("rwCount");
+  const NEED = Math.PI * 2 * 4; // 4 vueltas
+  const BASE = -2.35;           // el lápiz sale hacia arriba a la izquierda
+  let total = 0, angle = 0, lastA = null, done = false, holding = false;
+
+  function center() {
+    const r = reelL.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  }
+  function place() {
+    const s = stage.getBoundingClientRect();
+    const [cx, cy] = center();
+    for (const el of [pencil, ring]) {
+      el.style.left = cx - s.left + "px";
+      el.style.top = cy - s.top + "px";
+    }
+  }
+  function update() {
+    const p = Math.min(1, total / NEED);
+    pencil.style.transform = `rotate(${BASE + angle}rad)`;
+    reelL.style.transform = reelR.style.transform = `rotate(${angle}rad)`;
+    reelL.style.boxShadow = `0 0 0 ${(0.05 + p * 0.45).toFixed(2)}em #7a4a2a`;
+    reelR.style.boxShadow = `0 0 0 ${(0.45 - p * 0.4).toFixed(2)}em #7a4a2a`;
+    tape.style.transform = `scaleY(${(1 - p).toFixed(3)})`;
+    tape.style.opacity = p > 0.97 ? 0 : 1;
+    bar.style.width = p * 100 + "%";
+    count.textContent = String(Math.round(p * 16)).padStart(3, "0");
+    if (total > 0.6) ring.classList.add("is-off");
+    if (p >= 1) finish();
+  }
+  function spin(d) {
+    if (done) return;
+    angle += d;
+    total += Math.abs(d);
+    update();
+  }
+  function finish() {
+    if (done) return;
+    done = true;
+    holding = false;
+    rw.classList.add("is-done");
+    document.getElementById("rwTitle").innerHTML = "¡LISTO! ♥<br>CINTA REBOBINADA";
+    document.getElementById("rwSub").textContent = "su historia está lista para sonar...";
+    document.getElementById("rwHint").textContent = "";
+    document.getElementById("rwSpin").style.visibility = "hidden";
+    const [cx, cy] = center();
+    confettiBurst(cx, cy, 90);
+    setTimeout(close, 1900);
+  }
+  function close() {
+    rw.classList.add("is-out");
+    setTimeout(() => rw.remove(), 750);
+  }
+
+  // Arrastrar en círculos
+  const ang = (e) => { const [cx, cy] = center(); return Math.atan2(e.clientY - cy, e.clientX - cx); };
+  rw.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    e.preventDefault();
+    lastA = ang(e);
+    rw.classList.add("is-dragging");
+    try { rw.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  rw.addEventListener("pointermove", (e) => {
+    if (lastA === null) return;
+    const a = ang(e);
+    let d = a - lastA;
+    if (d > Math.PI) d -= 2 * Math.PI;
+    if (d < -Math.PI) d += 2 * Math.PI;
+    lastA = a;
+    spin(d);
+  });
+  const stopDrag = () => { lastA = null; rw.classList.remove("is-dragging"); };
+  rw.addEventListener("pointerup", stopDrag);
+  rw.addEventListener("pointercancel", stopDrag);
+
+  // Botón: mantener presionado para girar
+  const btn = document.getElementById("rwSpin");
+  let lastT = 0;
+  const tick = (t) => {
+    if (!holding) return;
+    if (lastT) spin(-Math.min(t - lastT, 250) / 1000 * 8.5); // ~3 s manteniendo presionado
+    lastT = t;
+    requestAnimationFrame(tick);
+  };
+  btn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    holding = true;
+    lastT = 0;
+    btn.classList.add("is-down");
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    requestAnimationFrame(tick);
+  });
+  const release = () => { holding = false; btn.classList.remove("is-down"); };
+  btn.addEventListener("pointerup", release);
+  btn.addEventListener("pointercancel", release);
+  btn.addEventListener("lostpointercapture", release);
+
+  // Teclado: flechas giran el lápiz
+  addEventListener("keydown", (e) => {
+    if (!document.body.contains(rw) || done) return;
+    if (e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "Space") {
+      e.preventDefault();
+      spin(e.code === "ArrowRight" ? 0.35 : -0.35);
+    }
+  });
+
+  document.getElementById("rwSkip").addEventListener("click", close);
+
+  addEventListener("resize", place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  place();
+  update();
+})();
 
 // ============ Destellos del cursor (muy 2000s) ============
 let last = 0;
