@@ -463,79 +463,143 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 }
 
 
-/* ============ Reproductor retro ============ */
+/* ============ Reproductor pixel: MUSICA.APP ============ */
 .player {
+  --navy: #1b0f63;
+  --pk: #fbb6ec;
+  --peri: #93a3ef;
   position: fixed;
   right: 12px;
   bottom: 52px;
   z-index: 40;
-  width: 200px;
+  width: 390px;
+  color: var(--navy);
+  background: var(--pk);
+  border: 4px solid var(--navy);
+  box-shadow: 6px 6px 0 rgba(27, 15, 99, .5);
 }
-.player .window__bar { font-size: 8px; }
-.player__body {
-  background: #000;
-  color: #00ff66;
-  padding: 6px;
-  margin: 4px;
-  border: 2px solid;
-  border-color: #808080 #fff #fff #808080;
-}
-.player__eq {
-  height: 40px;
+.player[hidden] { display: none; }
+.player__bar {
   display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  padding: 4px;
-  border: 2px solid #00ff66;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 4px, #000 4px 6px),
-    #111;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 4px solid var(--navy);
 }
-.player__eq i {
-  flex: 1;
-  height: 15%;
-  background: linear-gradient(0deg, #00ff66 0 50%, #ffe600 50% 80%, #ff3b3b 80%);
-  background-size: 100% 32px;
-  background-position: bottom;
+.player__dots { display: flex; gap: 5px; }
+.player__dots i {
+  width: 13px; height: 13px;
+  border: 3px solid var(--navy);
+  background: linear-gradient(135deg, #fff 0 25%, var(--pk) 25% 55%, var(--peri) 55%);
 }
-.player.is-playing .player__eq i { animation: eq .6s steps(4) infinite alternate; }
-.player__eq i:nth-child(2n)  { animation-duration: .45s !important; }
-.player__eq i:nth-child(3n)  { animation-duration: .75s !important; }
-.player__eq i:nth-child(4n+1){ animation-delay: -.3s; }
-@keyframes eq { from { height: 15%; } to { height: 100%; } }
-.player__song {
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: 18px;
-  margin: 4px 0;
-}
-.player__song span { display: inline-block; padding-left: 100%; animation: marquee 9s linear infinite; }
-.player__controls { display: flex; gap: 4px; justify-content: center; }
-.player__controls .btn { font-size: 9px; padding: 6px 7px; }
-.player__controls #playBtn { flex: 1; }
-.player__status { text-align: center; margin-top: 4px; }
-.playlist {
-  list-style: none;
-  margin-top: 4px;
-  border-top: 2px dashed #00ff66;
-  padding-top: 4px;
-  font-size: 17px;
-  text-align: left;
-}
-.playlist li {
+.player__app { flex: 1; font-family: var(--pixel-font); font-size: 11px; }
+.player__count { font-family: var(--pixel-font); font-size: 10px; color: #6d7fe0; }
+.player__icon {
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  line-height: 1;
+  padding: 2px 3px;
+  color: var(--navy);
+  background: none;
+  border: 0;
   cursor: pointer;
-  padding: 0 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-.playlist li:hover { background: #003318; }
-.playlist li.is-active { background: #00ff66; color: #000; }
-.player__status { font-size: 16px; color: #ff5fa2; }
-.player.is-min .player__eq,
-.player.is-min .player__song,
-.player.is-min .playlist { display: none; }
+.player__main {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 6px;
+  padding: 10px;
+  background: var(--peri);
+  border: 4px solid var(--navy);
+}
+.player__art {
+  padding: 3px;
+  background: var(--peri);
+  border: 4px solid var(--navy);
+}
+.player__art canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid var(--navy);
+}
+.player.is-playing .player__art { animation: bounce 1s steps(2) infinite; }
+.player__info { min-width: 0; text-align: center; }
+.player__title {
+  font-family: var(--pixel-font);
+  font-size: 11px;
+  line-height: 1.7;
+  min-height: 38px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.player__progress {
+  position: relative;
+  height: 18px;
+  margin: 8px 4px 10px 9px;
+  cursor: pointer;
+  background: linear-gradient(var(--navy), var(--navy)) center / 100% 3px no-repeat;
+}
+.player__progress b {
+  position: absolute;
+  top: 50%; left: 0;
+  width: 16px; height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 3px solid var(--navy);
+  background: linear-gradient(135deg, #fff 0 30%, var(--pk) 30%);
+}
+.player__controls { display: flex; justify-content: center; gap: 5px; }
+.player__controls button {
+  width: 34px; height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--navy);
+  background: var(--peri);
+  border: 3px solid var(--navy);
+  cursor: pointer;
+}
+.player__controls button.is-on { background: var(--pk); }
+.player__controls button:active { transform: translateY(2px); }
+.player__controls svg { width: 15px; height: 13px; shape-rendering: crispEdges; }
+.playlist {
+  display: none;
+  list-style: none;
+  margin: 0 6px 6px;
+  padding: 4px;
+  font-size: 19px;
+  background: var(--peri);
+  border: 4px solid var(--navy);
+}
+.player.show-list .playlist { display: block; }
+.playlist li { cursor: pointer; padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.playlist li:hover { background: var(--pk); }
+.playlist li.is-active { background: var(--navy); color: var(--pk); }
 
+/* Icono de escritorio cuando se minimiza */
+.cd-icon {
+  position: fixed;
+  right: 18px;
+  bottom: 62px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+  color: #fff;
+  text-shadow: 1px 1px 0 var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.cd-icon[hidden] { display: none; }
+.cd-icon canvas { width: 72px; height: 60px; animation: bounce 1s steps(2) infinite; }
+.cd-icon span { background: rgba(27, 15, 99, .6); padding: 0 4px; }
 
 /* ============ Aviso de correo nuevo + zumbido ============ */
 .toast {
@@ -602,12 +666,292 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
   .toast.is-in { transform: translateY(0); }
 }
 
+
+/* ============ Mini juego: carrito del correo ============ */
+body.game-on { overflow: hidden; }
+#confetti-layer { z-index: 80; }
+.game {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: #ffe9f1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+#gameCanvas { width: 100%; height: 100%; display: block; }
+.game.is-out { animation: game-out .8s steps(6) forwards; }
+@keyframes game-out { to { opacity: 0; visibility: hidden; } }
+
+.game__hud {
+  position: absolute;
+  top: 10px; left: 10px; right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.game__skip {
+  pointer-events: auto;
+  font-family: var(--pixel-font);
+  font-size: 9px;
+  padding: 8px 12px;
+  background: #c6f432;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+}
+.game__progress {
+  flex: 1;
+  height: 16px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  position: relative;
+}
+.game__progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(90deg, #ff5fa2 0 6px, #ff8fc0 6px 12px);
+}
+.game__progress::after {
+  content: "✉";
+  position: absolute;
+  right: -4px; top: -10px;
+  font-size: 18px;
+  color: var(--ink);
+}
+.game__hearts {
+  font-family: var(--pixel-font);
+  font-size: 11px;
+  color: #fff;
+  background: #ff3d7f;
+  border: 3px solid var(--ink);
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+.game__msg {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  width: min(320px, 88vw);
+  text-align: center;
+  background: #fff;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 #ff5fa2;
+  padding: 14px 12px;
+  pointer-events: none;
+  transition: opacity .4s steps(4);
+}
+.game__msg b {
+  display: block;
+  font-family: var(--pixel-font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: #c2185b;
+  margin-bottom: 8px;
+}
+.game__msg span { display: block; font-size: 22px; line-height: 1; }
+.game__msg .blink { color: var(--purple); margin-top: 8px; }
+.game__msg.is-hidden { opacity: 0; }
+
+/* ============ Reproductor fijo abajo en celular ============ */
+@media (max-width: 600px) {
+  body { padding-bottom: 102px; }
+  .player {
+    left: 0; right: 0; bottom: 0;
+    width: auto;
+    border-width: 4px 0 0;
+    box-shadow: none;
+  }
+  .player__bar, .cd-icon { display: none !important; }
+  .player[hidden] { display: block; }
+  .player__main { grid-template-columns: 66px 1fr; gap: 10px; margin: 5px; padding: 6px 8px; }
+  .player__art { padding: 2px; border-width: 3px; }
+  .player__art canvas { border-width: 2px; }
+  .player__title { font-size: 9px; min-height: 0; -webkit-line-clamp: 1; display: block; white-space: nowrap; text-overflow: ellipsis; }
+  .player__progress { margin: 5px 4px 6px 9px; }
+  .player__controls { gap: 4px; }
+  .player__controls button { width: 40px; height: 28px; }
+}
+
+/* ============ Controles del juego ============ */
+.game__pad {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.pad__move { display: flex; gap: 12px; }
+.pad__btn {
+  pointer-events: auto;
+  width: 70px; height: 70px;
+  font-family: var(--pixel-font);
+  font-size: 24px;
+  color: #fff;
+  background: #93a3ef;
+  border: 4px solid #1b0f63;
+  box-shadow: inset 0 5px 0 #c3ccff, inset 0 -6px 0 #6d7fe0, 0 5px 0 #1b0f63;
+  text-shadow: 2px 2px 0 #1b0f63;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pad__btn--jump {
+  width: 96px; height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ff6fc0;
+  border-color: #4a3b5c;
+  box-shadow: inset 0 5px 0 #ffa8dc, inset 0 -6px 0 #d6338f, 0 5px 0 #4a3b5c;
+  text-shadow: 2px 2px 0 #4a3b5c;
+}
+.pad__btn--jump small { font-size: 9px; text-shadow: 1px 1px 0 #4a3b5c; }
+.pad__btn.is-down { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,.4), 0 1px 0 #1b0f63; }
+.game__keys { font-size: 18px !important; color: var(--purple); margin-top: 6px; }
+@media (hover: none) { .game__keys { display: none !important; } }
+
+/* ============ Pantalla START ============ */
+.start {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  background: #d9b8f7;
+  overflow: hidden;
+  transition: opacity .6s steps(5), visibility 0s .6s;
+}
+.start.is-gone { opacity: 0; visibility: hidden; }
+.start__hearts { position: absolute; top: 9%; display: flex; gap: 8px; }
+.start__hearts canvas { width: 52px; height: 44px; animation: bounce 1s steps(2) infinite; }
+.start__hearts canvas:nth-child(2) { animation-delay: .25s; }
+.start__hearts canvas:nth-child(3) { animation-delay: .5s; }
+.start__hearts canvas:nth-child(4) { animation-delay: .75s; }
+.start__glow {
+  font-family: var(--pixel-font);
+  font-size: clamp(16px, 4.6vw, 26px);
+  line-height: 1.7;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 4px #fff, 0 0 12px #f6d8ff, 0 0 22px #e9a8ff;
+  margin-top: -6vh;
+}
+.start__btn {
+  font-family: var(--pixel-font);
+  font-size: clamp(30px, 9vw, 52px);
+  letter-spacing: 4px;
+  color: #fff;
+  padding: 18px 34px 14px;
+  background: #ff6fc0;
+  border: 5px solid #4a3b5c;
+  box-shadow:
+    inset 0 6px 0 #ffa8dc,
+    inset 0 -7px 0 #d6338f,
+    6px 6px 0 #4a3b5c;
+  text-shadow: 4px 4px 0 #d6338f;
+  cursor: pointer;
+  position: relative;
+  animation: start-pulse 1.2s steps(2) infinite;
+}
+.start__btn:active { transform: translate(3px, 3px); box-shadow: inset 0 6px 0 #ffa8dc, inset 0 -7px 0 #d6338f, 3px 3px 0 #4a3b5c; }
+@keyframes start-pulse { 50% { transform: scale(1.05); } }
+.start__cursor {
+  position: absolute;
+  right: -30px;
+  bottom: -38px;
+  width: 40px;
+  animation: cursor-bob .8s steps(2) infinite;
+  pointer-events: none;
+}
+@keyframes cursor-bob { 50% { transform: translate(-6px, -6px); } }
+.start__hint { font-size: 22px; color: #6b4a9e; margin-top: 14px; }
+.start__star {
+  position: absolute;
+  color: #ffe27a;
+  font-size: 22px;
+  text-shadow: 0 0 6px #fff6c9;
+  animation: twinkle 1.4s steps(2) infinite;
+}
+@keyframes twinkle { 50% { opacity: .2; transform: scale(.6); } }
+.start__clouds {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: 22vh;
+  object-fit: cover;
+  object-position: bottom;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 </style>
 </head>
-<body>
+<body class="game-on">
+
+  <!-- Mini juego de entrada: el carrito lleva la carta al buzón -->
+  <div class="game" id="game">
+    <canvas id="gameCanvas"></canvas>
+    <div class="game__hud">
+      <button class="game__skip" id="gameSkip">saltar »</button>
+      <div class="game__progress"><i id="gameBar"></i></div>
+      <div class="game__hearts">♥ <span id="gameHearts">0</span>/16</div>
+    </div>
+    <div class="game__msg is-hidden" id="gameMsg">
+      <b>¡A MANEJAR! ♥</b>
+      <span>Mantengan ▶ para avanzar y toquen ▲ para saltar y atrapar los 16 corazones</span>
+      <span class="game__keys">en compu: flechas ← → y espacio</span>
+    </div>
+
+    <!-- Controles en pantalla -->
+    <div class="game__pad">
+      <div class="pad__move">
+        <button class="pad__btn" id="padLeft" aria-label="Retroceder">◀</button>
+        <button class="pad__btn" id="padRight" aria-label="Avanzar">▶</button>
+      </div>
+      <button class="pad__btn pad__btn--jump" id="padJump" aria-label="Saltar">▲<small>SALTAR</small></button>
+    </div>
+
+    <!-- Pantalla de inicio -->
+    <div class="start" id="startScreen">
+      <div class="start__hearts">
+        <canvas class="pixel-heart" width="13" height="11"></canvas>
+        <canvas class="pixel-heart" width="13" height="11"></canvas>
+        <canvas class="pixel-heart" width="13" height="11"></canvas>
+        <canvas class="pixel-heart" width="13" height="11"></canvas>
+      </div>
+      <p class="start__glow">16 AÑOS DE AMOR<br>¿LISTOS PARA<br>JUGAR?</p>
+      <button class="start__btn" id="startBtn">START<svg class="start__cursor" viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#2b0a3d" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v1h1v2H7v-1H6v-1H5v-1H4v1H3v1H1v1H0z"/>
+        <path fill="#fff3a8" d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v1h1v1H7v-1H6v-1H5v-1H4v-1H3v1H2v1H1z"/>
+      </svg></button>
+      <p class="start__hint">lleven la carta hasta el buzón ✉</p>
+      <span class="start__star" style="top:58%;left:10%">✦</span>
+      <span class="start__star" style="top:62%;left:14%;font-size:14px;animation-delay:.5s">✦</span>
+      <span class="start__star" style="top:66%;right:12%;animation-delay:.3s">✦</span>
+      <span class="start__star" style="top:70%;right:18%;font-size:14px;animation-delay:.8s">✦</span>
+      <span class="start__star" style="top:30%;right:8%;font-size:16px;animation-delay:.6s">✦</span>
+      <canvas class="start__clouds" id="startClouds"></canvas>
+    </div>
+  </div>
 
   <!-- Cinta tipo marquee, muy 2000s -->
   <div class="marquee">
@@ -702,25 +1046,36 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
     <span class="counter">visitas: <b>000016</b></span>
   </footer>
 
-  <!-- Reproductor de música estilo 2000s -->
-  <aside class="window player" id="player">
-    <header class="window__bar window__bar--pink">
-      <span class="window__title">♫ winamor.exe</span>
-      <span class="window__btns"><i id="playerMin" title="Minimizar">_</i></span>
+  <!-- Reproductor de música pixel: MUSICA.APP -->
+  <aside class="player" id="player">
+    <header class="player__bar">
+      <span class="player__dots"><i></i><i></i><i></i></span>
+      <span class="player__app">MUSICA.APP</span>
+      <span class="player__count" id="playerStatus">1/3</span>
+      <button class="player__icon" id="playlistToggle" title="Lista de canciones" aria-label="Ver lista de canciones">≡</button>
+      <button class="player__icon" id="playerMin" title="Minimizar" aria-label="Minimizar reproductor">_</button>
     </header>
-    <div class="player__body">
-      <div class="player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <audio id="song" src="musica/arroyito.mp3" preload="auto"></audio>
-      <div class="player__song"><span id="songTitle">♪ Fonseca - Arroyito ♪</span></div>
-      <div class="player__controls">
-        <button class="btn" id="prevBtn" title="Anterior" aria-label="Canción anterior">|◄</button>
-        <button class="btn" id="playBtn">▶ play</button>
-        <button class="btn" id="nextBtn" title="Siguiente" aria-label="Canción siguiente">►|</button>
+    <div class="player__main">
+      <div class="player__art"><canvas id="albumArt" width="40" height="40"></canvas></div>
+      <div class="player__info">
+        <p class="player__title" id="songTitle">Fonseca - Arroyito</p>
+        <div class="player__progress" id="progress" title="Adelantar / atrasar"><b id="progressKnob"></b></div>
+        <div class="player__controls">
+          <button id="prevBtn" title="Anterior" aria-label="Canción anterior"><svg viewBox="0 0 11 9" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="9"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="3" width="1" height="3"/><rect x="5" y="2" width="1" height="5"/><rect x="6" y="1" width="1" height="7"/><rect x="7" y="0" width="1" height="9"/><rect x="8" y="0" width="2" height="9"/></svg></button>
+          <button id="playBtn" title="Play" aria-label="Reproducir"><svg viewBox="0 0 11 9" fill="currentColor" aria-hidden="true"><rect x="2" y="0" width="1" height="9"/><rect x="3" y="1" width="1" height="7"/><rect x="4" y="1" width="1" height="7"/><rect x="5" y="2" width="1" height="5"/><rect x="6" y="2" width="1" height="5"/><rect x="7" y="3" width="1" height="3"/><rect x="8" y="4" width="1" height="1"/></svg></button>
+          <button id="pauseBtn" title="Pausa" aria-label="Pausar"><svg viewBox="0 0 11 9" fill="currentColor" aria-hidden="true"><rect x="2" y="0" width="2" height="9"/><rect x="7" y="0" width="2" height="9"/></svg></button>
+          <button id="stopBtn" title="Detener" aria-label="Detener"><svg viewBox="0 0 11 9" fill="currentColor" aria-hidden="true"><rect x="1" y="0" width="9" height="9"/></svg></button>
+          <button id="nextBtn" title="Siguiente" aria-label="Canción siguiente"><svg viewBox="0 0 11 9" fill="currentColor" aria-hidden="true"><rect x="1" y="0" width="2" height="9"/><rect x="3" y="0" width="1" height="9"/><rect x="4" y="1" width="1" height="7"/><rect x="5" y="2" width="1" height="5"/><rect x="6" y="3" width="1" height="3"/><rect x="7" y="4" width="1" height="1"/><rect x="9" y="0" width="2" height="9"/></svg></button>
+        </div>
       </div>
-      <p class="player__status" id="playerStatus">listo ♥</p>
-      <ol class="playlist" id="playlist"></ol>
     </div>
+    <ol class="playlist" id="playlist"></ol>
+    <audio id="song" src="musica/arroyito.mp3" preload="auto"></audio>
   </aside>
+  <button class="cd-icon" id="cdIcon" hidden title="Abrir reproductor">
+    <canvas id="cdCanvas" width="24" height="20"></canvas>
+    <span>musica.cd</span>
+  </button>
 
   <!-- Aviso emergente de correo nuevo -->
   <aside class="window toast" id="toast" role="status" aria-live="polite">
@@ -883,19 +1238,82 @@ document.getElementById("closeCard").addEventListener("click", () => {
 
 // ============ Música (lista de canciones) ============
 const PLAYLIST = [
-  { title: "Fonseca - Arroyito", src: "musica/arroyito.mp3" },
-  { title: "Chino & Nacho - El Poeta", src: "musica/el-poeta.mp3" },
-  { title: "Camilo & Evaluna - La Medalla", src: "musica/la-medalla.mp3" },
+  { title: "Fonseca - Arroyito", src: "musica/arroyito.mp3", art: 0 },
+  { title: "Chino & Nacho - El Poeta", src: "musica/el-poeta.mp3", art: 1 },
+  { title: "Camilo & Evaluna - La Medalla", src: "musica/la-medalla.mp3", art: "luna" },
 ];
 
 const song = document.getElementById("song");
-const playBtn = document.getElementById("playBtn");
-const playerStatus = document.getElementById("playerStatus");
 const playerBox = document.getElementById("player");
 const songTitle = document.getElementById("songTitle");
 const playlistEl = document.getElementById("playlist");
+const playerStatus = document.getElementById("playerStatus");
+const playBtn = document.getElementById("playBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const stopBtn = document.getElementById("stopBtn");
+const cdIcon = document.getElementById("cdIcon");
 let current = 0;
 song.volume = 0.8;
+
+// --- carátulas pixeladas ---
+const artCanvas = document.getElementById("albumArt");
+const art = artCanvas.getContext("2d");
+const photos = document.querySelectorAll(".polaroid img");
+function artDisc(c, cx, cy, r, color) {
+  c.fillStyle = color;
+  for (let dy = -r; dy <= r; dy++) {
+    const w = Math.floor(Math.sqrt(r * r - dy * dy));
+    c.fillRect(cx - w, cy + dy, 2 * w + 1, 1);
+  }
+}
+function drawAlbumArt(kind) {
+  const S = 40;
+  if (kind === "luna") {
+    art.fillStyle = "#1b0f63"; art.fillRect(0, 0, S, S);
+    [[4,4],[12,2],[30,3],[36,8],[3,17],[35,20],[6,33],[33,34],[20,37],[25,5]].forEach(([x, y], i) => {
+      art.fillStyle = i % 2 ? "#fbb6ec" : "#fff";
+      art.fillRect(x, y, 1, 1);
+      if (i % 3 === 0) { art.fillRect(x - 1, y, 3, 1); art.fillRect(x, y - 1, 1, 3); }
+    });
+    artDisc(art, 19, 21, 13, "#fbb6ec");
+    artDisc(art, 24, 18, 11, "#1b0f63");
+    ["RR.RR", "RRRRR", ".RRR.", "..R.."].forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === "R") { art.fillStyle = "#93a3ef"; art.fillRect(22 + x, 18 + y, 1, 1); }
+    }));
+    return;
+  }
+  const img = photos[kind];
+  const draw = () => {
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    const sx = (img.naturalWidth - s) * (kind === 0 ? 0.45 : 0.55);
+    const sy = (img.naturalHeight - s) * 0.3;
+    art.imageSmoothingEnabled = true;
+    art.drawImage(img, sx, sy, s, s, 0, 0, S, S);
+  };
+  if (img.complete && img.naturalWidth) draw();
+  else img.addEventListener("load", draw, { once: true });
+}
+
+// --- icono CD con nota (minimizado) ---
+(function drawCdIcon() {
+  const c = document.getElementById("cdCanvas").getContext("2d");
+  const cols = ["#ffb3d6", "#e48ae8", "#fff3a8", "#ff8fc0", "#d9a6f5", "#ffc6e4"];
+  for (let y = 0; y < 20; y++) for (let x = 0; x < 24; x++) {
+    const dx = (x + 0.5 - 10) / 9.5, dy = (y + 0.5 - 13.5) / 5.5;
+    const d = dx * dx + dy * dy;
+    if (d > 1) continue;
+    if (d > 0.72) c.fillStyle = "#b0408a";
+    else if (d < 0.06) c.fillStyle = "#fff";
+    else c.fillStyle = cols[Math.floor(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * 6) % 6];
+    c.fillRect(x, y, 1, 1);
+  }
+  const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  px(13, 1, 9, 3, "#8a1050"); px(14, 2, 7, 1, "#ff3d9a");
+  px(13, 1, 2, 13, "#8a1050"); px(20, 1, 2, 12, "#8a1050");
+  artDisc(c, 12, 14, 2, "#8a1050"); artDisc(c, 19, 13, 2, "#8a1050");
+  px(11, 13, 2, 2, "#ff4f7a"); px(18, 12, 2, 2, "#ff4f7a");
+  px(11, 13, 1, 1, "#fff"); px(18, 12, 1, 1, "#fff");
+})();
 
 PLAYLIST.forEach((t, i) => {
   const li = document.createElement("li");
@@ -907,7 +1325,8 @@ PLAYLIST.forEach((t, i) => {
 function loadTrack(i, autoplay) {
   current = (i + PLAYLIST.length) % PLAYLIST.length;
   song.src = PLAYLIST[current].src;
-  songTitle.textContent = `♪ ${PLAYLIST[current].title} ♪`;
+  songTitle.textContent = PLAYLIST[current].title;
+  drawAlbumArt(PLAYLIST[current].art);
   [...playlistEl.children].forEach((li, n) => li.classList.toggle("is-active", n === current));
   if (autoplay) song.play().catch(() => {});
   syncPlayer();
@@ -916,14 +1335,22 @@ function loadTrack(i, autoplay) {
 function syncPlayer() {
   const playing = !song.paused;
   playerBox.classList.toggle("is-playing", playing);
-  playBtn.textContent = playing ? "❚❚ pausa" : "▶ play";
-  playerStatus.textContent = (playing ? "sonando ♪ " : "en pausa · ") + `${current + 1}/${PLAYLIST.length}`;
+  playBtn.classList.toggle("is-on", playing);
+  pauseBtn.classList.toggle("is-on", !playing && song.currentTime > 0);
+  playerStatus.textContent = `${current + 1}/${PLAYLIST.length}`;
 }
 song.addEventListener("play", syncPlayer);
 song.addEventListener("pause", syncPlayer);
 // Al terminar una canción, pasa a la siguiente (y vuelve a empezar la lista)
 song.addEventListener("ended", () => loadTrack(current + 1, true));
 
+function startMusic() {
+  if (song.paused) song.play().catch(() => {});
+}
+
+playBtn.addEventListener("click", startMusic);
+pauseBtn.addEventListener("click", () => song.pause());
+stopBtn.addEventListener("click", () => { song.pause(); song.currentTime = 0; syncPlayer(); });
 document.getElementById("nextBtn").addEventListener("click", () => loadTrack(current + 1, true));
 document.getElementById("prevBtn").addEventListener("click", () => {
   // Si ya avanzó un poco, "anterior" reinicia la canción actual
@@ -931,16 +1358,11 @@ document.getElementById("prevBtn").addEventListener("click", () => {
   else loadTrack(current - 1, true);
 });
 
-function startMusic() {
-  if (song.paused) song.play().catch(() => {});
-}
-
 loadTrack(0, false);
-// Intenta sonar al entrar (algunos navegadores lo bloquean hasta el primer click)
-song.play().catch(() => {});
+// La música arranca cuando tocan START (ver mini juego)
 
 const firstInteraction = (e) => {
-  if (e.target.closest && e.target.closest(".player")) return;
+  if (e.target.closest && e.target.closest(".player, .game, .cd-icon")) return;
   startMusic();
   removeEventListener("pointerdown", firstInteraction);
   removeEventListener("keydown", firstInteraction);
@@ -948,16 +1370,27 @@ const firstInteraction = (e) => {
 addEventListener("pointerdown", firstInteraction);
 addEventListener("keydown", firstInteraction);
 
-playBtn.addEventListener("click", () => {
-  if (song.paused) startMusic();
-  else song.pause();
-});
-
-// En celular el reproductor arranca minimizado para no tapar la carta
-if (innerWidth < 600) playerBox.classList.add("is-min");
-
+// Minimizar a icono de CD / restaurar
 document.getElementById("playerMin").addEventListener("click", () => {
-  document.getElementById("player").classList.toggle("is-min");
+  playerBox.hidden = true;
+  cdIcon.hidden = false;
+});
+cdIcon.addEventListener("click", () => {
+  playerBox.hidden = false;
+  cdIcon.hidden = true;
+});
+document.getElementById("playlistToggle").addEventListener("click", () => playerBox.classList.toggle("show-list"));
+
+// Barra de progreso (se puede tocar para adelantar)
+const progress = document.getElementById("progress");
+const progressKnob = document.getElementById("progressKnob");
+song.addEventListener("timeupdate", () => {
+  progressKnob.style.left = (song.duration ? (song.currentTime / song.duration) * 100 : 0) + "%";
+});
+progress.addEventListener("click", (e) => {
+  if (!song.duration) return;
+  const r = progress.getBoundingClientRect();
+  song.currentTime = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * song.duration;
 });
 
 // ============ Aviso de correo + zumbido ============
@@ -998,13 +1431,15 @@ function hideToast() {
   clearInterval(nudgeTimer);
 }
 
-setTimeout(() => {
-  toast.classList.add("is-in");
-  setTimeout(nudge, 600);
-  nudgeTimer = setInterval(() => {
-    if (!envelope.classList.contains("is-open")) nudge();
-  }, 4500);
-}, 1200);
+function startMailNotification() {
+  setTimeout(() => {
+    toast.classList.add("is-in");
+    setTimeout(nudge, 600);
+    nudgeTimer = setInterval(() => {
+      if (!envelope.classList.contains("is-open")) nudge();
+    }, 4500);
+  }, 700);
+}
 
 document.getElementById("toastClose").addEventListener("click", (e) => {
   e.stopPropagation();
@@ -1016,6 +1451,412 @@ toast.addEventListener("click", () => {
   if (!envelope.classList.contains("is-open")) seal.click();
 });
 seal.addEventListener("click", hideToast);
+
+// ============ Mini juego: el carrito del correo ============
+const game = document.getElementById("game");
+const gc = document.getElementById("gameCanvas");
+const g = gc.getContext("2d");
+const gameMsg = document.getElementById("gameMsg");
+const gameBar = document.getElementById("gameBar");
+const gameHeartsEl = document.getElementById("gameHearts");
+
+const LH = 220;          // alto del mundo en "pixeles"
+const ROAD_Y = 158;      // donde empieza la acera
+const TRACK = 1800;      // distancia hasta el buzón
+const TOTAL_HEARTS = 16; // un corazón por cada año
+const INK = "#2b0a3d";
+let LW = 160, TRUCK_X = 40, scale = 1;
+let dist = 0, speed = 0, holding = false, started = false;
+let phase = "drive", deliverT = 0, collected = 0, frame = 0, gameOver = false;
+const particles = [];
+let jy = 0, vy = 0, goRight = false, goLeft = false; // salto y controles
+
+function resizeGame() {
+  scale = innerHeight / LH;
+  LW = Math.ceil(innerWidth / scale);
+  gc.width = LW;
+  gc.height = LH;
+  TRUCK_X = Math.round(Math.min(LW * 0.2, 70));
+}
+resizeGame();
+addEventListener("resize", resizeGame);
+
+// Aleatorio con semilla: la ciudad siempre sale igual
+let seed = 16;
+const srand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+function makeCity(factor, minW, maxW, minH, maxH, gap) {
+  const items = [];
+  for (let x = -40; x < TRACK * factor + 2600; ) {
+    const w = (minW + srand() * (maxW - minW)) | 0;
+    items.push({ x, w, h: (minH + srand() * (maxH - minH)) | 0, k: (srand() * 100) | 0 });
+    x += w + ((srand() * gap) | 0);
+  }
+  return items;
+}
+const farCity = makeCity(0.25, 14, 28, 55, 105, 3);
+const nearCity = makeCity(0.55, 16, 30, 28, 70, 12);
+const clouds = Array.from({ length: 10 }, (_, i) => ({ x: i * 90 + srand() * 50, y: (12 + srand() * 55) | 0, s: 0.7 + srand() * 0.6 }));
+const bushes = [];
+for (let x = -30; x < TRACK * 1.3 + 2600; x += 12 + srand() * 10) {
+  bushes.push({ x, r: (9 + srand() * 8) | 0, y: (190 + srand() * 18) | 0, c: srand() });
+}
+const hearts = Array.from({ length: TOTAL_HEARTS }, (_, i) => ({
+  x: 140 + i * ((TRACK - 220) / (TOTAL_HEARTS - 1)),
+  y: [100, 93, 104, 88][i % 4],
+  got: false,
+}));
+
+// ---- utilidades de dibujo ----
+const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+function disc(cx, cy, r, c) {
+  g.fillStyle = c;
+  cx = Math.round(cx); cy = Math.round(cy);
+  for (let dy = -r; dy <= r; dy++) {
+    const w = Math.floor(Math.sqrt(r * r - dy * dy));
+    g.fillRect(cx - w, cy + dy, 2 * w + 1, 1);
+  }
+}
+function sprite(pattern, colors, x, y) {
+  x = Math.round(x); y = Math.round(y);
+  pattern.forEach((row, j) => [...row].forEach((ch, i) => {
+    if (colors[ch]) { g.fillStyle = colors[ch]; g.fillRect(x + i, y + j, 1, 1); }
+  }));
+}
+const MINI_HEART = ["RR.RR", "RRRRR", ".RRR.", "..R.."];
+
+// ---- escenario ----
+function drawSky() {
+  const bands = ["#ff9ec7", "#ffaacf", "#ffb8d8", "#ffc6e0", "#ffd4e8", "#ffe2ef", "#ffeef5"];
+  bands.forEach((c, i) => rect(0, i * 22, LW, 22, c));
+  rect(0, 154, LW, 6, "#ffeef5");
+  // sol
+  const sx = LW * 0.78 - dist * 0.02;
+  disc(sx, 46, 17, "#fff3b0");
+  disc(sx, 46, 14, "#ffe27a");
+  // nubes
+  clouds.forEach((c) => {
+    const span = LW + 120;
+    const x = ((((c.x - dist * 0.12 - frame * 0.08) % span) + span) % span) - 60;
+    const s = c.s;
+    disc(x, c.y + 1, Math.round(6 * s), "#ffd1e6");
+    disc(x, c.y, Math.round(6 * s), "#fff");
+    disc(x + 8 * s, c.y - 4 * s, Math.round(8 * s), "#fff");
+    disc(x + 17 * s, c.y, Math.round(6 * s), "#fff");
+    rect(x, c.y, 17 * s, Math.round(6 * s), "#fff");
+  });
+}
+
+function drawCity(items, factor, body, win, lit) {
+  items.forEach((b) => {
+    const x = Math.round(b.x - dist * factor);
+    if (x > LW || x + b.w < 0) return;
+    const top = ROAD_Y - b.h;
+    rect(x, top, b.w, b.h, body);
+    if (b.h > 85) rect(x + (b.w >> 1), top - 10, 1, 10, body); // antena
+    for (let wy = top + 4; wy < ROAD_Y - 5; wy += 6) {
+      for (let wx = x + 3; wx < x + b.w - 3; wx += 5) {
+        const on = (wx - x + wy * 3 + b.k) % 7 === 0;
+        rect(wx, wy, 2, 3, on ? lit : win);
+      }
+    }
+  });
+}
+
+function drawRoad() {
+  rect(0, ROAD_Y, LW, 3, "#f6dcec");
+  rect(0, ROAD_Y + 3, LW, 1, "#b88fc9");
+  rect(0, ROAD_Y + 4, LW, 14, "#4b3b5c");
+  const off = -(dist % 16);
+  for (let x = off; x < LW; x += 16) rect(x, ROAD_Y + 10, 8, 1, "#ffe27a");
+  rect(0, ROAD_Y + 18, LW, LH - ROAD_Y - 18, "#3d9a5f");
+}
+
+function drawBushes() {
+  bushes.forEach((b) => {
+    const x = b.x - dist * 1.3;
+    if (x < -30 || x > LW + 30) return;
+    disc(x, b.y, b.r, b.c > 0.5 ? "#1f6e43" : "#2a8550");
+    disc(x - 2, b.y - 3, b.r - 4, b.c > 0.5 ? "#2f8f55" : "#3aa864");
+    disc(x - 4, b.y - 5, 2, "#6fd18f");
+  });
+}
+
+// ---- carrito, carta y buzón ----
+function drawLetter(x, y) {
+  rect(x - 1, y - 1, 20, 13, INK);
+  rect(x, y, 18, 11, "#fffdf3");
+  for (let i = 0; i < 9; i++) {
+    rect(x + i, y + Math.floor(i * 0.6), 1, 1, "#ff5fa2");
+    rect(x + 17 - i, y + Math.floor(i * 0.6), 1, 1, "#ff5fa2");
+  }
+  sprite(MINI_HEART, { R: "#ff2d6f" }, x + 7, y + 5);
+}
+
+function wheel(cx, cy) {
+  disc(cx, cy, 4, INK);
+  disc(cx, cy, 2, "#d9d9d9");
+  const a = dist / 4;
+  rect(cx + Math.round(Math.cos(a) * 2), cy + Math.round(Math.sin(a) * 2), 1, 1, INK);
+}
+
+function drawTruck(x, showLetter) {
+  const bounce = jy === 0 && Math.abs(speed) > 0.15 && ((frame >> 2) & 1) ? -1 : 0;
+  const j = Math.round(jy);
+  if (j < -1) rect(x + 4, ROAD_Y + 13, 38, 2, "rgba(43, 10, 61, .3)"); // sombra
+  const y = 142 + bounce + j;
+  rect(x - 1, y - 1, 34, 26, INK);
+  rect(x, y, 32, 24, "#ff7eb9");
+  rect(x, y, 32, 3, "#ffb3d6");
+  rect(x, y + 18, 32, 2, "#ffe27a");
+  sprite(HEART, HEART_COLORS, x + 9, y + 4);
+  // cabina
+  rect(x + 31, y + 7, 14, 18, INK);
+  rect(x + 32, y + 8, 12, 16, "#ff9cca");
+  rect(x + 34, y + 10, 8, 6, "#9be7ff");
+  rect(x + 34, y + 10, 3, 2, "#fff");
+  rect(x + 43, y + 18, 2, 2, "#ffe27a");
+  rect(x + 41, y + 22, 5, 2, "#c0c0c0");
+  rect(x - 3, y + 20, 3, 2, "#c0c0c0"); // tubo de escape
+  wheel(x + 8, ROAD_Y + 10 + j);
+  wheel(x + 36, ROAD_Y + 10 + j);
+  if (showLetter) drawLetter(x + 7, y - 13);
+}
+
+function drawMailbox(x, flagUp) {
+  const O = "#a3164f", P = "#ff7ab8", L = "#ffa6d2", D = "#5a1f4a", F = "#d18be8";
+  // poste
+  rect(x + 8, 147, 7, 14, O);
+  rect(x + 9, 147, 5, 13, "#9b7fd0");
+  rect(x + 12, 148, 1, 11, "#b9a3e8");
+  // banderita
+  if (flagUp) {
+    rect(x + 2, 119, 3, 13, O); rect(x + 3, 120, 1, 11, F);
+    rect(x + 2, 119, 9, 5, O); rect(x + 3, 120, 7, 3, F);
+  } else {
+    rect(x - 7, 136, 10, 3, O); rect(x - 6, 137, 8, 1, F);
+  }
+  // cuerpo con techo redondo
+  disc(x + 6, 137, 7, O); disc(x + 20, 137, 7, O);
+  rect(x - 1, 137, 29, 13, O); rect(x + 6, 130, 14, 8, O);
+  disc(x + 6, 137, 6, P); disc(x + 20, 137, 6, P);
+  rect(x, 137, 27, 12, P); rect(x + 6, 131, 14, 7, P);
+  // brillos
+  rect(x + 3, 134, 3, 1, "#fff3a8"); rect(x + 4, 133, 1, 3, "#fff3a8");
+  rect(x + 8, 136, 1, 1, "#fff3a8");
+  // frente (boca del buzón)
+  rect(x + 21, 133, 6, 16, O); rect(x + 22, 134, 5, 14, L);
+  rect(x + 23, 136, 3, 9, D);
+  if (flagUp) rect(x + 23, 138, 3, 4, "#fffdf3");
+}
+
+// ---- partículas ----
+function burst(x, y, n, colors) {
+  for (let i = 0; i < n; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 3,
+      vy: -Math.random() * 2.5 - 0.5,
+      life: 30 + Math.random() * 20,
+      c: colors[(Math.random() * colors.length) | 0],
+    });
+  }
+}
+function drawParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    if (p.puff) p.r = Math.min(p.r + 0.08 * dt, 4);
+    else if (!p.text) p.vy += 0.12 * dt;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    if (p.puff) disc(p.x, p.y, Math.round(p.r), p.c);
+    else if (p.text) {
+      g.font = "8px 'Press Start 2P', monospace";
+      g.fillStyle = INK; g.fillText(p.text, Math.round(p.x) + 1, Math.round(p.y) + 1);
+      g.fillStyle = "#fff"; g.fillText(p.text, Math.round(p.x), Math.round(p.y));
+    } else rect(p.x, p.y, 2, 2, p.c);
+  }
+}
+
+// ---- bucle principal ----
+let lastT = performance.now();
+function loop(now) {
+  if (gameOver) return;
+  const dt = Math.min((now - lastT) / 16.67, 3);
+  lastT = now;
+  frame++;
+
+  if (phase === "drive" && started) {
+    // El usuario maneja: ▶ avanza, ◀ retrocede, si suelta se detiene
+    const target = goRight && !goLeft ? 2.6 : goLeft && !goRight ? -1.6 : 0;
+    speed += (target - speed) * 0.08 * dt;
+    if (target === 0 && Math.abs(speed) < 0.03) speed = 0;
+    dist = Math.min(Math.max(dist + speed * dt, 0), TRACK);
+    if (dist === 0 && speed < 0) speed = 0;
+    if (goRight && jy === 0 && frame % 4 === 0) {
+      particles.push({ x: TRUCK_X - 4, y: ROAD_Y + 4, vx: -0.6 - speed * 0.3, vy: -0.2, life: 25, r: 1, puff: true, c: "#f3e6f7" });
+    }
+    if (dist >= TRACK) arrive();
+  }
+
+  // Salto
+  if (jy < 0) {
+    jy += vy * dt;
+    vy += 0.22 * dt;
+    if (jy >= 0) {
+      jy = 0; vy = 0;
+      burst(TRUCK_X + 22, ROAD_Y + 14, 6, ["#f3e6f7", "#ffffff"]);
+    }
+  } else if (phase === "deliver") {
+    speed *= 0.8;
+    deliverT += dt;
+    if (deliverT > 170) endGame();
+  }
+
+  // dibujar
+  drawSky();
+  drawCity(farCity, 0.25, "#d5afe9", "#e8cff5", "#fff6c9");
+  drawCity(nearCity, 0.55, "#a77ad6", "#bf9ae3", "#ffe27a");
+  drawRoad();
+
+  const mailX = TRUCK_X + 58 + (TRACK - dist);
+  if (mailX < LW + 40) drawMailbox(mailX, phase === "deliver" && deliverT > 55);
+
+  // corazones para recoger
+  hearts.forEach((ht) => {
+    if (ht.got) return;
+    const hx = TRUCK_X + ht.x - dist;
+    if (hx < -20 || hx > LW + 20) return;
+    const hy = ht.y + Math.round(Math.sin(frame / 10 + ht.x) * 2);
+    sprite(HEART, HEART_COLORS, hx, hy);
+    const top = 128 + jy; // parte de arriba de la carta (sube al saltar)
+    if (hx + 12 > TRUCK_X - 2 && hx < TRUCK_X + 44 && hy + 10 > top && hy < top + 40) {
+      ht.got = true;
+      collected++;
+      gameHeartsEl.textContent = collected;
+      burst(hx + 6, hy + 5, 10, ["#ff2d6f", "#ffe27a", "#fff", "#ff8fc0"]);
+      particles.push({ x: hx, y: hy, vx: 0, vy: -0.8, life: 35, text: "+1" });
+    }
+  });
+
+  drawTruck(TRUCK_X, !(phase === "deliver" && deliverT > 8));
+
+  // la carta vuela al buzón
+  if (phase === "deliver" && deliverT > 8 && deliverT < 55) {
+    const t = (deliverT - 8) / 47;
+    const fx = TRUCK_X + 7 + (mailX + 6 - (TRUCK_X + 7)) * t;
+    const fy = 129 + (124 - 129) * t - Math.sin(Math.PI * t) * 34;
+    drawLetter(fx, fy);
+  }
+
+  drawParticles(dt);
+  drawBushes();
+
+  gameBar.style.width = (dist / TRACK) * 100 + "%";
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function arrive() {
+  phase = "deliver";
+  deliverT = 0;
+  goRight = goLeft = false;
+  const perfect = collected === TOTAL_HEARTS ? "<span>¡16 de 16 corazones! ¡PERFECTO! ★</span>" : "";
+  gameMsg.innerHTML = "<b>¡CARTA<br>ENTREGADA! ♥</b>" + perfect + "<span>Tienen un correo nuevo...</span>";
+  gameMsg.classList.remove("is-hidden");
+  setTimeout(() => {
+    confettiBurst((TRUCK_X + 68) * scale, 134 * scale, 120);
+    burst(TRUCK_X + 68, 132, 30, ["#ff2d6f", "#ffe27a", "#fff", "#3fa9ff"]);
+  }, 950);
+}
+
+function endGame() {
+  if (gameOver) return;
+  gameOver = true;
+  game.classList.add("is-out");
+  document.body.classList.remove("game-on");
+  window.scrollTo({ top: 0 });
+  setTimeout(() => game.remove(), 900);
+  startMailNotification();
+}
+
+// ---- controles ----
+function jump() {
+  if (!started || gameOver || phase !== "drive" || jy < 0) return;
+  vy = -4.3;
+  jy = -0.01;
+}
+// Tocar el escenario también hace saltar
+function press(e) {
+  if (e && e.cancelable) e.preventDefault();
+  jump();
+}
+
+// Pantalla START: al tocarla empieza la música y el carrito arranca
+function startGame() {
+  if (started) return;
+  started = true;
+  startMusic(); // ¡aquí empieza la canción!
+  document.getElementById("startScreen").classList.add("is-gone");
+  gameMsg.classList.remove("is-hidden");
+  setTimeout(() => gameMsg.classList.add("is-hidden"), 5000);
+}
+const startBtn = document.getElementById("startBtn");
+startBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+startBtn.addEventListener("click", startGame);
+
+// Nubes pixel de la pantalla de inicio
+(function drawStartClouds() {
+  const cv = document.getElementById("startClouds");
+  const W = 120, H = 34;
+  cv.width = W; cv.height = H;
+  const c = cv.getContext("2d");
+  const puffs = [[8,26,10],[22,22,12],[38,27,9],[52,24,11],[66,28,9],[80,22,12],[96,26,10],[112,23,11],[0,32,8],[30,33,9],[60,33,9],[90,33,9],[118,33,8]];
+  puffs.forEach(([x, y, r]) => artDisc(c, x, y, r + 1, "#8fa8e8"));
+  puffs.forEach(([x, y, r]) => artDisc(c, x, y, r, "#d6ecff"));
+  puffs.forEach(([x, y, r]) => artDisc(c, x - 2, y - 2, Math.max(r - 5, 2), "#f2f9ff"));
+})();
+game.addEventListener("pointerdown", press);
+game.addEventListener("contextmenu", (e) => e.preventDefault());
+
+// Botones en pantalla (funcionan con varios dedos a la vez)
+function padButton(id, onDown, onUp) {
+  const b = document.getElementById(id);
+  b.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    b.classList.add("is-down");
+    try { b.setPointerCapture(e.pointerId); } catch (err) {}
+    onDown();
+  });
+  const up = () => { b.classList.remove("is-down"); if (onUp) onUp(); };
+  b.addEventListener("pointerup", up);
+  b.addEventListener("pointercancel", up);
+  b.addEventListener("lostpointercapture", up);
+}
+padButton("padRight", () => (goRight = true), () => (goRight = false));
+padButton("padLeft", () => (goLeft = true), () => (goLeft = false));
+padButton("padJump", jump);
+
+// Teclado: flechas / A-D para moverse, espacio / ↑ / W para saltar
+const KEYS_RIGHT = ["ArrowRight", "KeyD"], KEYS_LEFT = ["ArrowLeft", "KeyA"], KEYS_JUMP = ["Space", "ArrowUp", "KeyW"];
+addEventListener("keydown", (e) => {
+  if (gameOver || !started) return;
+  if (KEYS_RIGHT.includes(e.code)) { goRight = true; e.preventDefault(); }
+  if (KEYS_LEFT.includes(e.code)) { goLeft = true; e.preventDefault(); }
+  if (KEYS_JUMP.includes(e.code)) { jump(); e.preventDefault(); }
+});
+addEventListener("keyup", (e) => {
+  if (KEYS_RIGHT.includes(e.code)) goRight = false;
+  if (KEYS_LEFT.includes(e.code)) goLeft = false;
+});
+
+const skipBtn = document.getElementById("gameSkip");
+skipBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+skipBtn.addEventListener("click", () => {
+  startMusic();
+  endGame();
+});
 
 // ============ Destellos del cursor (muy 2000s) ============
 let last = 0;
