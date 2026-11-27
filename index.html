@@ -480,13 +480,29 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
   border: 2px solid;
   border-color: #808080 #fff #fff #808080;
 }
-.player__video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
+.player__eq {
+  height: 40px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 4px;
   border: 2px solid #00ff66;
-  background: #111;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 4px, #000 4px 6px),
+    #111;
 }
-.player__video iframe { width: 100%; height: 100%; display: block; }
+.player__eq i {
+  flex: 1;
+  height: 15%;
+  background: linear-gradient(0deg, #00ff66 0 50%, #ffe600 50% 80%, #ff3b3b 80%);
+  background-size: 100% 32px;
+  background-position: bottom;
+}
+.player.is-playing .player__eq i { animation: eq .6s steps(4) infinite alternate; }
+.player__eq i:nth-child(2n)  { animation-duration: .45s !important; }
+.player__eq i:nth-child(3n)  { animation-duration: .75s !important; }
+.player__eq i:nth-child(4n+1){ animation-delay: -.3s; }
+@keyframes eq { from { height: 15%; } to { height: 100%; } }
 .player__song {
   overflow: hidden;
   white-space: nowrap;
@@ -497,7 +513,7 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .player__controls { display: flex; gap: 6px; align-items: center; }
 .player__controls .btn { font-size: 9px; padding: 6px 8px; }
 .player__status { font-size: 16px; color: #ff5fa2; }
-.player.is-min .player__video,
+.player.is-min .player__eq,
 .player.is-min .player__song { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -606,11 +622,12 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
       <span class="window__btns"><i id="playerMin" title="Minimizar">_</i></span>
     </header>
     <div class="player__body">
-      <div class="player__video"><div id="yt-player"></div></div>
+      <div class="player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <audio id="song" src="musica/arroyito.mp3" loop preload="auto"></audio>
       <div class="player__song"><span>♪ Fonseca - Arroyito ♪</span></div>
       <div class="player__controls">
         <button class="btn" id="playBtn">▶ play</button>
-        <span class="player__status" id="playerStatus">cargando...</span>
+        <span class="player__status" id="playerStatus">listo ♥</span>
       </div>
     </div>
   </aside>
@@ -758,49 +775,29 @@ document.getElementById("closeCard").addEventListener("click", () => {
 });
 
 
-// ============ Música (YouTube) ============
-const VIDEO_ID = "lj7IQDeBNlI";
+// ============ Música (mp3 local) ============
+const song = document.getElementById("song");
 const playBtn = document.getElementById("playBtn");
 const playerStatus = document.getElementById("playerStatus");
-let ytPlayer = null;
-let isPlaying = false;
+const playerBox = document.getElementById("player");
+song.volume = 0.8;
 
-const ytScript = document.createElement("script");
-ytScript.src = "https://www.youtube.com/iframe_api";
-document.head.appendChild(ytScript);
-
-function onYouTubeIframeAPIReady() {
-  ytPlayer = new YT.Player("yt-player", {
-    videoId: VIDEO_ID,
-    playerVars: { autoplay: 1, playsinline: 1, loop: 1, playlist: VIDEO_ID, rel: 0, modestbranding: 1 },
-    events: {
-      onReady: (e) => {
-        e.target.setVolume(80);
-        e.target.playVideo(); // intenta reproducir solo al entrar
-        playerStatus.textContent = "listo ♥";
-      },
-      onStateChange: (e) => {
-        isPlaying = e.data === YT.PlayerState.PLAYING;
-        playBtn.textContent = isPlaying ? "❚❚ pausa" : "▶ play";
-        playerStatus.textContent = isPlaying ? "sonando ♪"
-          : e.data === YT.PlayerState.PAUSED ? "en pausa"
-          : e.data === YT.PlayerState.ENDED ? "terminó ♥"
-          : "iniciando...";
-      },
-      onError: () => { playerStatus.textContent = "no disponible"; },
-    },
-  });
+function syncPlayer() {
+  const playing = !song.paused;
+  playerBox.classList.toggle("is-playing", playing);
+  playBtn.textContent = playing ? "❚❚ pausa" : "▶ play";
+  playerStatus.textContent = playing ? "sonando ♪" : "en pausa";
 }
+song.addEventListener("play", syncPlayer);
+song.addEventListener("pause", syncPlayer);
 
 function startMusic() {
-  if (ytPlayer && ytPlayer.playVideo && !isPlaying) {
-    ytPlayer.unMute();
-    ytPlayer.playVideo();
-    playerStatus.textContent = "iniciando...";
-  }
+  if (song.paused) song.play().catch(() => {});
 }
 
-// Si el navegador bloquea el autoplay, arranca con el primer click/toque en la página
+// Intenta sonar al entrar (algunos navegadores lo bloquean hasta el primer click)
+song.play().catch(() => {});
+
 const firstInteraction = (e) => {
   if (e.target.closest && e.target.closest("#playBtn")) return;
   startMusic();
@@ -811,9 +808,8 @@ addEventListener("pointerdown", firstInteraction);
 addEventListener("keydown", firstInteraction);
 
 playBtn.addEventListener("click", () => {
-  if (!ytPlayer || !ytPlayer.playVideo) return;
-  if (isPlaying) ytPlayer.pauseVideo();
-  else startMusic();
+  if (song.paused) startMusic();
+  else song.pause();
 });
 
 document.getElementById("playerMin").addEventListener("click", () => {
