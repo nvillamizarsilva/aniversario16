@@ -683,6 +683,241 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .playlist li:hover { background: var(--pk); }
 .playlist li.is-active { background: var(--navy); color: var(--pk); }
 .pl-short { display: none; }
+.playlist { max-height: 132px; overflow-y: auto; }
+.player__gift {
+  margin: 0 6px 6px;
+  padding: 4px 6px;
+  font-family: var(--pixel-font);
+  font-size: 8px;
+  line-height: 1.5;
+  text-align: center;
+  color: #fff;
+  background: repeating-linear-gradient(90deg, #ff5fa2 0 10px, #ff7eb9 10px 20px);
+  border: 3px solid var(--navy);
+  text-shadow: 1px 1px 0 var(--navy);
+}
+.player.is-flash { animation: giftFlash .25s steps(2) 6; }
+@keyframes giftFlash { 50% { transform: translateY(-6px); box-shadow: 0 0 0 6px #ffe27a, 6px 6px 0 rgba(27, 15, 99, .5); } }
+/* La grabadora de cassettes es el único reproductor visible:
+   el reproductor flotante solo guarda el audio */
+.player, .cd-icon { display: none !important; }
+
+/* ============ Mixtape: grabadora y cassettes ============ */
+.mixtape__body { background: #fff4fa; padding: 8px; }
+.mixtape__intro { text-align: center; font-size: 20px; line-height: 1; color: #4a3b5c; }
+.mixtape__intro b { color: #c2185b; }
+.mixtape__hint { margin-top: 6px; text-align: center; font-size: 17px; color: var(--purple); animation: blink 1.2s steps(1) infinite; }
+.boombox { position: relative; margin: 30px 2px 12px; }
+.bb-handle {
+  position: absolute;
+  left: 24%; right: 24%; top: -22px;
+  height: 26px;
+  border: 5px solid #4a0f3a;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.3);
+}
+.bb-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 6px;
+  background: linear-gradient(#ff8aa3, #e8455a);
+  border: 4px solid #4a0f3a;
+  border-radius: 12px;
+  box-shadow: inset 0 4px 0 rgba(255,255,255,.35), inset 0 -6px 0 rgba(0,0,0,.18), 6px 6px 0 rgba(43,10,61,.4);
+}
+.bb-speaker {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #4a0f3a;
+  background: radial-gradient(circle, #ffd1e6 0 9%, #4a0f3a 10% 16%, #2b0a3d 17% 58%, #c9c2d6 59% 66%, #4a0f3a 67%);
+}
+.bb-speaker::after {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: radial-gradient(#7a3a66 1px, transparent 1.6px) 0 0 / 5px 5px;
+}
+.boombox.is-playing .bb-speaker { animation: thump .46s steps(2) infinite; }
+@keyframes thump { 50% { transform: scale(1.07); } }
+.bb-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  background: #fff4e0;
+  border: 3px solid #4a0f3a;
+  border-radius: 6px;
+}
+.bb-lcd {
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 1px 4px;
+  font-size: 16px;
+  line-height: 1.1;
+  color: #16351d;
+  background: #9fe0a8;
+  border: 2px solid #4a0f3a;
+  box-shadow: inset 0 0 0 2px #c9f5cf;
+}
+.bb-lcd span { display: inline-block; padding-left: 100%; animation: marquee 9s linear infinite; }
+.bb-deck {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 16.4em; height: 11em;
+  font-size: 8px;
+  background: #2b0a3d;
+  border: 3px solid #4a0f3a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bb-deck::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.22) 0 18%, transparent 18% 36%, rgba(255,255,255,.1) 36% 44%, transparent 44%);
+}
+.bb-deck.is-clunk { animation: clunk .3s steps(3); }
+@keyframes clunk { 50% { transform: translateY(3px); } }
+.bb-empty { position: absolute; font-size: 15px; color: #b98cff; text-align: center; animation: blink 1.2s steps(1) infinite; }
+.bb-keys { display: flex; gap: 3px; }
+.bb-keys button {
+  width: 26px; height: 20px;
+  padding: 0;
+  font-family: var(--pixel-font);
+  font-size: 6px;
+  color: #2b0a3d;
+  background: #e6e0ef;
+  border: 2px solid #4a0f3a;
+  box-shadow: 0 3px 0 #4a3b5c;
+  cursor: pointer;
+}
+.bb-keys button:active, .bb-keys button.is-on { transform: translateY(2px); box-shadow: 0 1px 0 #4a3b5c; background: #ffd1e6; }
+
+/* Cassette (todo en em para poder escalarlo) */
+.cassette {
+  --c: #3fa9ff; --s: #ff5fa2;
+  position: relative;
+  width: 15em; height: 9.6em;
+  background:
+    radial-gradient(circle at 1em 1em, #2b0a3d .35em, transparent .4em),
+    radial-gradient(circle at calc(100% - 1em) 1em, #2b0a3d .35em, transparent .4em),
+    radial-gradient(circle at 1em calc(100% - 1em), #2b0a3d .35em, transparent .4em),
+    radial-gradient(circle at calc(100% - 1em) calc(100% - 1em), #2b0a3d .35em, transparent .4em),
+    var(--c);
+  border: .4em solid #2b0a3d;
+  border-radius: .8em;
+  box-shadow: inset 0 .5em 0 rgba(255,255,255,.3), inset 0 -.5em 0 rgba(0,0,0,.15);
+}
+.cassette[hidden] { display: none; }
+.cassette__label {
+  position: absolute;
+  left: 1.6em; right: 1.6em; top: .8em;
+  height: 6.2em;
+  background: linear-gradient(var(--s) 0 1.2em, #fff6e6 1.2em);
+  border-radius: .4em;
+}
+.cassette__name {
+  position: absolute;
+  left: 0; right: 0; top: .6em;
+  padding: 0 .3em;
+  font-family: var(--retro-font);
+  font-size: 1.75em;
+  line-height: 1;
+  text-align: center;
+  color: #2b0a3d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cassette__win {
+  position: absolute;
+  left: 3.4em; right: 3.4em; top: 3.6em;
+  height: 2.8em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 .3em;
+  background: #4a3b5c;
+  border: .3em solid #2b0a3d;
+  border-radius: 1.4em;
+}
+.cassette__win::before {
+  content: "";
+  position: absolute;
+  left: 2em; right: 2em; top: .7em; bottom: .7em;
+  background: #7a4a2a;
+}
+.reel {
+  position: relative;
+  width: 2em; height: 2em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #2b0a3d 0 .3em, transparent .32em),
+    conic-gradient(#fff 0 14%, #4a3b5c 14% 33.3%, #fff 33.3% 47%, #4a3b5c 47% 66.6%, #fff 66.6% 80%, #4a3b5c 80%);
+  border: .2em solid #fff;
+}
+.boombox.is-playing .bb-deck .reel { animation: reelSpin 1s steps(6) infinite; }
+@keyframes reelSpin { to { transform: rotate(360deg); } }
+.cassette__foot {
+  position: absolute;
+  left: 3em; right: 3em; bottom: -.4em;
+  height: 1.9em;
+  background: rgba(0,0,0,.2);
+  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+}
+.cassette--fly { position: fixed; z-index: 120; margin: 0; transform-origin: 0 0; pointer-events: none; }
+
+/* Estante */
+.rack {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 4px;
+  padding: 10px 6px 8px;
+  background:
+    linear-gradient(transparent calc(50% - 4px), #7a4a2a calc(50% - 4px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(#d19a6a, #b07848);
+  border: 4px solid #4a2a1a;
+  border-radius: 4px;
+  box-shadow: inset 0 -6px 0 #7a4a2a, 4px 4px 0 rgba(43,10,61,.3);
+}
+.rack__slot {
+  display: grid;
+  place-items: center;
+  font-size: 5px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform .15s steps(2);
+}
+.rack__slot:hover { transform: translateY(-4px) rotate(-3deg); }
+.rack__slot.is-out .cassette { opacity: .18; filter: grayscale(1); }
+.rack__slot.is-out { cursor: default; }
+
+/* Regalo dentro de la tarjeta */
+.gift-box {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  background: #fff4fa;
+}
+.gift-box canvas { width: 52px; height: 52px; }
+.gift-box p { font-size: 20px; line-height: 1; color: #4a3b5c; }
+.gift-box b { color: #c2185b; }
+.gift-box .btn { margin-top: 8px; font-size: 9px; padding: 8px 10px; }
 
 /* Icono de escritorio cuando se minimiza */
 .cd-icon {
@@ -829,6 +1064,16 @@ body.game-on { overflow: hidden; }
   font-size: 18px;
   color: var(--ink);
 }
+.coin-ico {
+  display: inline-block;
+  width: 12px; height: 12px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6b3 0 2px, #ffd23f 3px 4px, #ffb000 5px);
+  box-shadow: 0 0 0 2px #8a5a00;
+  animation: coinSpin .8s steps(4) infinite;
+}
+@keyframes coinSpin { 50% { transform: scaleX(.25); } }
 .game__hearts {
   font-family: var(--pixel-font);
   font-size: 11px;
@@ -865,34 +1110,93 @@ body.game-on { overflow: hidden; }
 .game__msg.is-hidden { opacity: 0; }
 .love-msg {
   position: absolute;
-  left: 50%;
-  top: 64px;
-  width: min(340px, 90vw);
-  text-align: center;
-  background: #fff0f7;
-  border: 4px solid var(--ink);
-  box-shadow: 5px 5px 0 #ff5fa2;
-  padding: 10px 12px 12px;
-  pointer-events: none;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(43, 10, 61, .55);
   opacity: 0;
-  transform: translate(-50%, -8px);
-  transition: opacity .3s steps(3), transform .3s steps(3);
-  z-index: 3;
+  visibility: hidden;
+  transition: opacity .25s steps(3), visibility 0s .25s;
 }
-.love-msg.is-on { opacity: 1; transform: translate(-50%, 0); }
-.love-msg small {
-  display: block;
+.love-msg.is-on { opacity: 1; visibility: visible; transition: opacity .25s steps(3); }
+.love-msg__rays {
+  position: absolute;
+  width: 520px; height: 520px;
+  max-width: 140vw; max-height: 140vw;
+  background: repeating-conic-gradient(rgba(255, 226, 122, .35) 0 10deg, transparent 10deg 20deg);
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+  mask: radial-gradient(circle, #000 30%, transparent 70%);
+  animation: raysSpin 12s linear infinite;
+  pointer-events: none;
+}
+@keyframes raysSpin { to { transform: rotate(360deg); } }
+.love-msg__card {
+  position: relative;
+  width: min(380px, 92vw);
+  text-align: center;
+  padding: 34px 16px 14px;
+  background:
+    radial-gradient(#ffe8a3 1.5px, transparent 2px) 0 0 / 12px 12px,
+    #fffaf0;
+  border: 5px solid #8a5a00;
+  box-shadow: inset 0 0 0 3px #ffd23f, inset 0 0 0 6px #fff, 8px 8px 0 #2b0a3d;
+}
+.love-msg.is-on .love-msg__card { animation: popIn .45s steps(5); }
+@keyframes popIn { 0% { transform: scale(.3) rotate(-6deg); } 70% { transform: scale(1.08); } 100% { transform: none; } }
+.love-msg__coin {
+  position: absolute;
+  left: 50%; top: -30px;
+  width: 52px; height: 52px;
+  margin-left: -26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: #ff2d6f;
+  text-shadow: 2px 2px 0 #8a5a00;
+  background: radial-gradient(circle at 35% 35%, #fff6b3 0 5px, #ffd23f 6px 15px, #ffb000 16px);
+  box-shadow: 0 0 0 4px #8a5a00, 4px 4px 0 4px #2b0a3d;
+  animation: coinSpin 1s steps(4) infinite;
+}
+.love-msg__title {
   font-family: var(--pixel-font);
-  font-size: 9px;
-  color: #ff3d7f;
-  margin-bottom: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #c2185b;
+  text-shadow: 2px 2px 0 #ffd23f;
 }
-.love-msg p { font-size: 24px; line-height: 1; color: #7a0f45; }
-.love-msg em { display: block; margin-top: 6px; font-style: normal; font-size: 17px; color: var(--purple); }
+.love-msg__num { display: block; margin-top: 4px; font-family: var(--pixel-font); font-size: 9px; color: #8a5a00; }
+.love-msg__text {
+  min-height: 3em;
+  margin: 12px 0 8px;
+  font-size: 30px;
+  line-height: 1;
+  color: #4a0f3a;
+}
+.love-msg__cite { display: block; font-style: normal; font-size: 19px; color: var(--purple); }
+.love-msg__go {
+  margin-top: 12px;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  padding: 9px 14px;
+  color: #fff;
+  background: #ff5fa2;
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  cursor: pointer;
+  animation: blink 1s steps(1) infinite;
+}
 
 /* ============ Reproductor fijo abajo en celular ============ */
 @media (max-width: 600px) {
-  body { padding-bottom: 136px; }
+  .bb-deck { font-size: 6.6px; }
+  .rack__slot { font-size: 4.2px; }
+  .bb-keys button { width: 22px; }
+  .player__gift { margin: 0 5px 5px; padding: 3px 4px; font-size: 7px; border-width: 2px; }
+  .playlist { max-height: none; overflow-y: hidden; }
   .player.hide-list .playlist,
   .playlist {
     display: flex;
@@ -1065,18 +1369,23 @@ body.game-on { overflow: hidden; }
     <div class="game__hud">
       <button class="game__skip" id="gameSkip">saltar »</button>
       <div class="game__progress"><i id="gameBar"></i></div>
-      <div class="game__hearts">♥ <span id="gameHearts">0</span>/6</div>
+      <div class="game__hearts"><i class="coin-ico"></i> <span id="gameHearts">0</span>/6</div>
     </div>
     <div class="game__msg is-hidden" id="gameMsg">
       <b>¡A MANEJAR! ♥</b>
-      <span>Mantengan ▶ para avanzar y toquen ▲ para saltar y atrapar los 6 corazones</span>
+      <span>Mantengan ▶ para avanzar y toquen ▲ para saltar y atrapar las 6 moneditas de amor</span>
       <span class="game__keys">en compu: flechas ← → y espacio</span>
     </div>
 
     <div class="love-msg" id="loveMsg" aria-live="polite">
-      <small>♥ <span id="loveNum">1</span>/6 ♥</small>
-      <p id="loveText"></p>
-      <em>1 Corintios 13</em>
+      <div class="love-msg__rays"></div>
+      <div class="love-msg__card">
+        <div class="love-msg__coin">♥</div>
+        <p class="love-msg__title">✦ ¡MONEDITA DE AMOR! ✦<span class="love-msg__num"><span id="loveNum">1</span> de 6</span></p>
+        <p class="love-msg__text" id="loveText"></p>
+        <em class="love-msg__cite">~ 1 Corintios 13 ~</em>
+        <button class="love-msg__go" id="loveGo">seguir ▶</button>
+      </div>
     </div>
 
     <!-- Controles en pantalla -->
@@ -1214,6 +1523,46 @@ body.game-on { overflow: hidden; }
           </div>
         </section>
 
+        <!-- Otro regalo: su mixtape en cassettes -->
+        <section class="mini-win mixtape" aria-label="Regalo: mixtape">
+          <header class="mini-win__bar">
+            <span>🎁 otro_regalo.exe</span>
+            <span>📼</span>
+          </header>
+          <div class="mini-win__body mixtape__body">
+            <p class="mixtape__intro"><b>¡Y hay un regalo más!</b><br>Les grabamos un mixtape con 8 canciones de amor ♥</p>
+
+            <div class="boombox" id="boombox">
+              <div class="bb-handle"></div>
+              <div class="bb-body">
+                <div class="bb-speaker"></div>
+                <div class="bb-center">
+                  <div class="bb-lcd"><span id="bbTitle">elijan un cassette ♥</span></div>
+                  <div class="bb-deck" id="bbDeck">
+                    <span class="bb-empty">▲ pongan un cassette</span>
+                    <div class="cassette" id="deckCass" hidden>
+                      <div class="cassette__label"><span class="cassette__name"></span></div>
+                      <div class="cassette__win"><i class="reel"></i><i class="reel"></i></div>
+                      <div class="cassette__foot"></div>
+                    </div>
+                  </div>
+                  <div class="bb-keys">
+                    <button id="bbPrev" aria-label="Anterior">◀◀</button>
+                    <button id="bbPlay" aria-label="Reproducir">▶</button>
+                    <button id="bbPause" aria-label="Pausa">❚❚</button>
+                    <button id="bbNext" aria-label="Siguiente">▶▶</button>
+                    <button id="bbEject" aria-label="Sacar cassette">▲</button>
+                  </div>
+                </div>
+                <div class="bb-speaker"></div>
+              </div>
+            </div>
+
+            <div class="rack" id="rack"></div>
+            <p class="mixtape__hint">» toquen un cassette para ponerlo en la grabadora «</p>
+          </div>
+        </section>
+
         <button class="btn" id="again">♥ más confeti ♥</button>
       </div>
     </section>
@@ -1228,8 +1577,8 @@ body.game-on { overflow: hidden; }
   <aside class="player" id="player">
     <header class="player__bar">
       <span class="player__dots"><i></i><i></i><i></i></span>
-      <span class="player__app">MUSICA.APP</span>
-      <span class="player__count" id="playerStatus">1/3</span>
+      <span class="player__app">REGALO.APP</span>
+      <span class="player__count" id="playerStatus">1/8</span>
       <button class="player__icon" id="playlistToggle" title="Lista de canciones" aria-label="Ver lista de canciones">≡</button>
       <button class="player__icon" id="playerMin" title="Minimizar" aria-label="Minimizar reproductor">_</button>
     </header>
@@ -1247,6 +1596,7 @@ body.game-on { overflow: hidden; }
         </div>
       </div>
     </div>
+    <p class="player__gift">📼 regalo: su mixtape de amor ♥</p>
     <ol class="playlist" id="playlist"></ol>
     <audio id="song" src="musica/arroyito.mp3" preload="auto"></audio>
   </aside>
@@ -1418,7 +1768,12 @@ document.getElementById("closeCard").addEventListener("click", () => {
 const PLAYLIST = [
   { title: "Fonseca - Arroyito", short: "Arroyito", src: "musica/arroyito.mp3", art: 0 },
   { title: "Chino & Nacho - El Poeta", short: "El Poeta", src: "musica/el-poeta.mp3", art: 1 },
-  { title: "Camilo & Evaluna - La Medalla", short: "La Medalla", src: "musica/la-medalla.mp3", art: "luna" },
+  { title: "Camilo & Evaluna - La Medalla", short: "La Medalla", src: "musica/la-medalla.mp3", art: 2 },
+  { title: "Axel - Te Voy a Amar", short: "Te Voy a Amar", src: "musica/te-voy-a-amar.mp3", art: 3 },
+  { title: "Maná - Mi Verdad", short: "Mi Verdad", src: "musica/mi-verdad.mp3", art: 4 },
+  { title: "Felipe Peláez - Loco", short: "Loco", src: "musica/loco.mp3", art: 5 },
+  { title: "Juan Luis Guerra - Mi Bendición", short: "Mi Bendición", src: "musica/mi-bendicion.mp3", art: 6 },
+  { title: "Juanes - Para Tu Amor", short: "Para Tu Amor", src: "musica/para-tu-amor.mp3", art: 7 },
 ];
 
 const song = document.getElementById("song");
@@ -1436,7 +1791,6 @@ song.volume = 0.8;
 // --- carátulas pixeladas ---
 const artCanvas = document.getElementById("albumArt");
 const art = artCanvas.getContext("2d");
-const photos = document.querySelectorAll(".polaroid img");
 function artDisc(c, cx, cy, r, color) {
   c.fillStyle = color;
   for (let dy = -r; dy <= r; dy++) {
@@ -1444,32 +1798,101 @@ function artDisc(c, cx, cy, r, color) {
     c.fillRect(cx - w, cy + dy, 2 * w + 1, 1);
   }
 }
-function drawAlbumArt(kind) {
-  const S = 40;
-  if (kind === "luna") {
-    art.fillStyle = "#1b0f63"; art.fillRect(0, 0, S, S);
-    [[4,4],[12,2],[30,3],[36,8],[3,17],[35,20],[6,33],[33,34],[20,37],[25,5]].forEach(([x, y], i) => {
-      art.fillStyle = i % 2 ? "#fbb6ec" : "#fff";
-      art.fillRect(x, y, 1, 1);
-      if (i % 3 === 0) { art.fillRect(x - 1, y, 3, 1); art.fillRect(x, y - 1, 1, 3); }
-    });
-    artDisc(art, 19, 21, 13, "#fbb6ec");
-    artDisc(art, 24, 18, 11, "#1b0f63");
-    ["RR.RR", "RRRRR", ".RRR.", "..R.."].forEach((row, y) => [...row].forEach((ch, x) => {
-      if (ch === "R") { art.fillStyle = "#93a3ef"; art.fillRect(22 + x, 18 + y, 1, 1); }
-    }));
-    return;
+function artPat(rows, colors, ox, oy, s) {
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (!colors[ch]) return;
+    art.fillStyle = colors[ch];
+    art.fillRect(ox + x * s, oy + y * s, s, s);
+  }));
+}
+function artBg(c1, c2, step) {
+  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+    art.fillStyle = ((Math.floor((x + y) / step)) & 1) ? c1 : c2;
+    art.fillRect(x, y, 1, 1);
   }
-  const img = photos[kind];
-  const draw = () => {
-    const s = Math.min(img.naturalWidth, img.naturalHeight);
-    const sx = (img.naturalWidth - s) * (kind === 0 ? 0.45 : 0.55);
-    const sy = (img.naturalHeight - s) * 0.3;
-    art.imageSmoothingEnabled = true;
-    art.drawImage(img, sx, sy, s, s, 0, 0, S, S);
-  };
-  if (img.complete && img.naturalWidth) draw();
-  else img.addEventListener("load", draw, { once: true });
+}
+function artSparkles(list, color) {
+  art.fillStyle = color;
+  list.forEach(([x, y]) => { art.fillRect(x - 1, y, 3, 1); art.fillRect(x, y - 1, 1, 3); });
+}
+const BIG_HEART = [".RR...RR.", "RWRR.RRRR", "RWRRRRRRR", "RRRRRRRRR", ".RRRRRRR.", "..RRRRR..", "...RRR...", "....R...."];
+// Cada canción tiene su propia carátula pixel
+const COVERS = [
+  // 0 Arroyito: río entre montañas con sol
+  () => {
+    art.fillStyle = "#9fdcff"; art.fillRect(0, 0, 40, 40);
+    artDisc(art, 30, 9, 5, "#ffe27a"); artDisc(art, 30, 9, 3, "#fff6b3");
+    art.fillStyle = "#5fbf7a";
+    for (let x = 0; x < 40; x++) { const hh = 14 + Math.round(Math.sin(x / 6) * 4); art.fillRect(x, 40 - hh - 8, 1, hh + 8); }
+    art.fillStyle = "#3f9a5f";
+    for (let x = 0; x < 40; x++) { const hh = 8 + Math.round(Math.sin(x / 4 + 2) * 2); art.fillRect(x, 40 - hh, 1, hh); }
+    for (let y = 22; y < 40; y++) {
+      const cx = 20 + Math.round(Math.sin(y / 3) * 4), w = 2 + Math.floor((y - 22) / 2);
+      art.fillStyle = "#3fa9ff"; art.fillRect(cx - w, y, w * 2, 1);
+      if (y % 3 === 0) { art.fillStyle = "#d6f0ff"; art.fillRect(cx - 1, y, 2, 1); }
+    }
+  },
+  // 1 El Poeta: pluma escribiendo un corazón
+  () => {
+    art.fillStyle = "#fff6dc"; art.fillRect(0, 0, 40, 40);
+    art.fillStyle = "#ffd1e6"; for (let y = 6; y < 40; y += 5) art.fillRect(0, y, 40, 1);
+    art.fillStyle = "#ff8fc0"; art.fillRect(6, 0, 1, 40);
+    artPat(["..F......", ".FFF.....", "FFFFF....", "FFFFFF...", ".FFFFFF..", "..FFFFS..", "...FFS...", "....S....", "....S....", "...S.....", "...K....."].map(r => r), { F: "#b98cff", S: "#4a3b5c", K: "#1b0f63" }, 16, 2, 2);
+    artPat(["RR.RR", "RRRRR", ".RRR.", "..R.."], { R: "#ff2d6f" }, 6, 28, 2);
+  },
+  // 2 La Medalla: medalla dorada con cinta
+  () => {
+    artBg("#d8c8ff", "#c8b4ff", 4);
+    art.fillStyle = "#ff3d7f"; for (let y = 0; y < 16; y++) { art.fillRect(10 + Math.floor(y / 2), y, 6, 1); }
+    art.fillStyle = "#3f6fff"; for (let y = 0; y < 16; y++) { art.fillRect(24 - Math.floor(y / 2), y, 6, 1); }
+    artDisc(art, 20, 25, 12, "#8a5a00"); artDisc(art, 20, 25, 11, "#ffb000"); artDisc(art, 20, 25, 8, "#ffd23f");
+    artPat(["RR.RR", "RRRRR", ".RRR.", "..R.."], { R: "#ff2d6f" }, 15, 21, 2);
+    artSparkles([[33, 34], [6, 33]], "#fff");
+  },
+  // 3 Te Voy a Amar: corazón grande flechado
+  () => {
+    artBg("#ffb6d9", "#ffc8e2", 3);
+    art.fillStyle = "#8a5a00"; for (let i = 0; i < 30; i++) art.fillRect(5 + i, 31 - i, 2, 2);
+    artPat(BIG_HEART, { R: "#ff2d6f", W: "#ffffff" }, 7, 9, 3);
+    art.fillStyle = "#8a5a00"; for (let i = 14; i < 24; i++) art.fillRect(5 + i, 31 - i, 2, 2);
+    art.fillStyle = "#fff"; art.fillRect(32, 2, 4, 2); art.fillRect(34, 2, 2, 4);
+    art.fillStyle = "#ffe27a"; art.fillRect(3, 31, 4, 2); art.fillRect(5, 33, 2, 3);
+  },
+  // 4 Mi Verdad: estrella brillante en la noche
+  () => {
+    art.fillStyle = "#2b0a3d"; art.fillRect(0, 0, 40, 40);
+    artSparkles([[5, 6], [33, 5], [6, 33], [34, 32], [20, 37]], "#fbb6ec");
+    artPat(["....Y....", "....Y....", "...YYY...", "YYYYWYYYY", ".YYYYYYY.", "..YYYYY..", "..YY.YY..", ".YY...YY.", "YY.....YY"], { Y: "#ffd23f", W: "#fff" }, 7, 7, 3);
+  },
+  // 5 Loco: espiral loca de amor
+  () => {
+    artBg("#fff3a8", "#ffe27a", 5);
+    art.fillStyle = "#ff3d9a";
+    for (let t = 0; t < Math.PI * 7; t += 0.05) {
+      const r = t * 0.85;
+      art.fillRect(Math.round(20 + Math.cos(t) * r), Math.round(20 + Math.sin(t) * r), 2, 2);
+    }
+    artPat(["RR.RR", "RRRRR", ".RRR.", "..R.."], { R: "#7b2cbf" }, 2, 2, 1);
+    artPat(["RR.RR", "RRRRR", ".RRR.", "..R.."], { R: "#7b2cbf" }, 33, 33, 1);
+  },
+  // 6 Mi Bendición: paloma con rayos de luz
+  () => {
+    art.fillStyle = "#8fc4ff"; art.fillRect(0, 0, 40, 40);
+    art.fillStyle = "#fff6b3";
+    for (let i = -3; i <= 3; i++) for (let y = 0; y < 40; y++) art.fillRect(20 + Math.round(i * y / 5), y, 1, 1);
+    artDisc(art, 20, 0, 6, "#fff6b3");
+    artPat(["......WW....", ".....WWKO...", "WW..WWWW....", "WWWWWWWW....", ".WWWWWWWWW..", "..WWWWWWWWWW", "....WWWW....", ".....G......", "....GG......"], { W: "#ffffff", K: "#1b0f63", O: "#ff9a3d", G: "#5fbf7a" }, 2, 12, 3);
+  },
+  // 7 Para Tu Amor: una rosa
+  () => {
+    art.fillStyle = "#1b0f63"; art.fillRect(0, 0, 40, 40);
+    artSparkles([[5, 5], [34, 8], [6, 30], [33, 34]], "#fbb6ec");
+    artPat(["..RRRR...", ".RRDRRR..", "RRDRRDRR.", "RRRDDRRR.", ".RRRRRR..", "..RRRR...", "...G.....", "...G.LL..", "LL.G.LL..", ".LLG.....", "...G.....", "...G....."], { R: "#ff2d6f", D: "#a3123f", G: "#5fbf7a", L: "#3f9a5f" }, 7, 3, 3);
+  },
+];
+function drawAlbumArt(kind) {
+  art.clearRect(0, 0, 40, 40);
+  (COVERS[kind] || COVERS[0])();
 }
 
 // --- icono CD con nota (minimizado) ---
@@ -1508,6 +1931,7 @@ function loadTrack(i, autoplay) {
   [...playlistEl.children].forEach((li, n) => li.classList.toggle("is-active", n === current));
   if (autoplay) song.play().catch(() => {});
   syncPlayer();
+  if (window.onTrackChange) window.onTrackChange(current);
 }
 
 function syncPlayer() {
@@ -1516,6 +1940,7 @@ function syncPlayer() {
   playBtn.classList.toggle("is-on", playing);
   pauseBtn.classList.toggle("is-on", !playing && song.currentTime > 0);
   playerStatus.textContent = `${current + 1}/${PLAYLIST.length}`;
+  if (window.onPlayState) window.onPlayState(playing);
 }
 song.addEventListener("play", syncPlayer);
 song.addEventListener("pause", syncPlayer);
@@ -1641,7 +2066,7 @@ const gameHeartsEl = document.getElementById("gameHearts");
 const LH = 220;          // alto del mundo en "pixeles"
 const ROAD_Y = 158;      // donde empieza la acera
 const TRACK = 1000;      // distancia hasta el buzón
-const TOTAL_HEARTS = 6;  // corazones para atrapar en el camino
+const TOTAL_HEARTS = 6;  // moneditas para atrapar en el camino
 const INK = "#2b0a3d";
 let LW = 160, TRUCK_X = 40, scale = 1;
 let dist = 0, speed = 0, holding = false, started = false;
@@ -1655,14 +2080,33 @@ const LOVE_VERSES = [
   "Todo lo soporta, todo lo cree, todo lo espera, todo lo aguanta.",
 ];
 const loveMsg = document.getElementById("loveMsg");
-let loveTimer = 0;
+let loveTimer = 0, typeTimer = 0, versePause = false, verseAt = 0;
 function showVerse(n) {
+  const text = LOVE_VERSES[n - 1];
+  const el = document.getElementById("loveText");
   document.getElementById("loveNum").textContent = n;
-  document.getElementById("loveText").textContent = LOVE_VERSES[n - 1];
+  el.textContent = "";
   gameMsg.classList.add("is-hidden");
   loveMsg.classList.add("is-on");
+  versePause = true;
+  verseAt = performance.now();
+  // efecto máquina de escribir
+  let k = 0;
+  clearInterval(typeTimer);
+  typeTimer = setInterval(() => {
+    el.textContent = text.slice(0, ++k);
+    if (k >= text.length) clearInterval(typeTimer);
+  }, 32);
   clearTimeout(loveTimer);
-  loveTimer = setTimeout(() => loveMsg.classList.remove("is-on"), 4200);
+  loveTimer = setTimeout(closeVerse, 7500);
+}
+function closeVerse() {
+  if (!versePause) return;
+  if (performance.now() - verseAt < 900) return; // que alcancen a verlo
+  versePause = false;
+  clearTimeout(loveTimer);
+  clearInterval(typeTimer);
+  loveMsg.classList.remove("is-on");
 }
 let phase = "drive", deliverT = 0, collected = 0, frame = 0, gameOver = false;
 const particles = [];
@@ -1721,6 +2165,24 @@ function sprite(pattern, colors, x, y) {
   }));
 }
 const MINI_HEART = ["RR.RR", "RRRRR", ".RRR.", "..R.."];
+// Monedita de amor que gira (12x12)
+const COIN_ROWS = [4, 8, 10, 12, 12, 12, 12, 12, 12, 10, 8, 4];
+const COIN_W = [12, 10, 6, 2, 6, 10];
+function drawCoin(x, y) {
+  const w = COIN_W[Math.floor(frame / 6) % COIN_W.length];
+  const cx = x + 6;
+  COIN_ROWS.forEach((rw, r) => {
+    const ww = Math.max(1, Math.round(rw * w / 12));
+    rect(cx - ww / 2, y + r, ww, 1, "#8a5a00");
+    if (ww > 2 && r > 0 && r < 11) rect(cx - ww / 2 + 1, y + r, ww - 2, 1, r < 6 ? "#ffd23f" : "#ffb000");
+  });
+  if (w >= 10) {
+    sprite(MINI_HEART, { R: "#ff2d6f" }, cx - 2, y + 4);
+    rect(cx - w / 2 + 2, y + 2, 1, 3, "#fff6b3");
+  } else if (w === 6) {
+    rect(cx - 1, y + 3, 1, 6, "#fff6b3");
+  }
+}
 
 // ---- escenario ----
 function drawSky() {
@@ -1883,7 +2345,7 @@ function loop(now) {
   lastT = now;
   frame++;
 
-  if (phase === "drive" && started) {
+  if (phase === "drive" && started && !versePause) {
     // El usuario maneja: ▶ avanza, ◀ retrocede, si suelta se detiene
     const target = goRight && !goLeft ? 2.6 : goLeft && !goRight ? -1.6 : 0;
     speed += (target - speed) * 0.08 * dt;
@@ -1925,14 +2387,14 @@ function loop(now) {
     const hx = TRUCK_X + ht.x - dist;
     if (hx < -20 || hx > LW + 20) return;
     const hy = ht.y + Math.round(Math.sin(frame / 10 + ht.x) * 2);
-    sprite(HEART, HEART_COLORS, hx, hy);
+    drawCoin(hx, hy);
     const top = 128 + jy; // parte de arriba de la carta (sube al saltar)
     if (hx + 12 > TRUCK_X - 2 && hx < TRUCK_X + 44 && hy + 10 > top && hy < top + 40) {
       ht.got = true;
       collected++;
       gameHeartsEl.textContent = collected;
       showVerse(collected);
-      burst(hx + 6, hy + 5, 10, ["#ff2d6f", "#ffe27a", "#fff", "#ff8fc0"]);
+      burst(hx + 6, hy + 5, 14, ["#ffd23f", "#ffe27a", "#fff", "#ffb000"]);
       particles.push({ x: hx, y: hy, vx: 0, vy: -0.8, life: 35, text: "+1" });
     }
   });
@@ -1959,8 +2421,10 @@ function arrive() {
   phase = "deliver";
   deliverT = 0;
   goRight = goLeft = false;
-  const perfect = collected === TOTAL_HEARTS ? "<span>¡6 de 6 corazones! ¡PERFECTO! ★</span>" : "";
+  const perfect = collected === TOTAL_HEARTS ? "<span>¡6 de 6 moneditas! ¡PERFECTO! ★</span>" : "";
+  versePause = false;
   clearTimeout(loveTimer);
+  clearInterval(typeTimer);
   loveMsg.classList.remove("is-on");
   gameMsg.innerHTML = "<b>¡CARTA<br>ENTREGADA! ♥</b>" + perfect + "<span>«El amor nunca falla» ♥</span><span>Tienen un correo nuevo...</span>";
   gameMsg.classList.remove("is-hidden");
@@ -1982,6 +2446,7 @@ function endGame() {
 
 // ---- controles ----
 function jump() {
+  if (versePause) { closeVerse(); return; }
   if (!started || gameOver || phase !== "drive" || jy < 0) return;
   vy = -4.3;
   jy = -0.01;
@@ -2058,6 +2523,123 @@ skipBtn.addEventListener("click", () => {
   endGame();
 });
 
+
+
+// ============ Mixtape: escoger un cassette y ponerlo en la grabadora ============
+const CASS_COLORS = [
+  ["#3fa9ff", "#5fbf7a"], ["#b98cff", "#ff8fc0"], ["#ffb000", "#ff3d7f"], ["#ff2d6f", "#ffd23f"],
+  ["#5b3fd6", "#ffd23f"], ["#ffd23f", "#ff3d9a"], ["#8fc4ff", "#fff6b3"], ["#a3123f", "#5fbf7a"],
+];
+const boombox = document.getElementById("boombox");
+const bbDeck = document.getElementById("bbDeck");
+const deckCass = document.getElementById("deckCass");
+const bbTitle = document.getElementById("bbTitle");
+const rack = document.getElementById("rack");
+let deckIdx = -1;
+
+function paintCassette(el, i) {
+  el.style.setProperty("--c", CASS_COLORS[i][0]);
+  el.style.setProperty("--s", CASS_COLORS[i][1]);
+  el.querySelector(".cassette__name").textContent = PLAYLIST[i].short;
+}
+PLAYLIST.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.className = "rack__slot";
+  b.setAttribute("aria-label", "Cassette: " + t.title);
+  const cl = deckCass.cloneNode(true);
+  cl.removeAttribute("id");
+  cl.hidden = false;
+  b.appendChild(cl);
+  paintCassette(b.firstElementChild, i);
+  b.addEventListener("click", () => {
+    if (i === deckIdx) { song.paused ? song.play().catch(() => {}) : song.pause(); return; }
+    loadTrack(i, true);
+  });
+  rack.appendChild(b);
+});
+
+function showDeck(i) {
+  deckIdx = i;
+  [...rack.children].forEach((s, k) => s.classList.toggle("is-out", k === i));
+  if (i < 0) {
+    deckCass.hidden = true;
+    bbTitle.textContent = "elijan un cassette ♥";
+    return;
+  }
+  paintCassette(deckCass, i);
+  deckCass.hidden = false;
+  bbTitle.textContent = "♪ " + PLAYLIST[i].title + " ♪";
+}
+
+// El cassette vuela del estante a la grabadora
+function flyIn(i) {
+  const src = rack.children[i].firstElementChild;
+  const from = src.getBoundingClientRect();
+  const onScreen = card.classList.contains("is-visible") && from.bottom > 0 && from.top < innerHeight;
+  const wasIdx = deckIdx;
+  if (!onScreen || !Element.prototype.animate) { showDeck(i); return; }
+  // sale el anterior hacia arriba
+  if (wasIdx >= 0) {
+    const out = deckCass.cloneNode(true);
+    const r = deckCass.getBoundingClientRect();
+    Object.assign(out.style, { left: r.left + "px", top: r.top + "px", fontSize: getComputedStyle(bbDeck).fontSize });
+    out.classList.add("cassette--fly");
+    document.body.appendChild(out);
+    out.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-60px) rotate(8deg)", opacity: 0 }], { duration: 380, easing: "steps(5)" }).onfinish = () => out.remove();
+  }
+  showDeck(i);
+  deckCass.style.visibility = "hidden";
+  src.style.visibility = "hidden";
+  const to = deckCass.getBoundingClientRect();
+  const fly = src.cloneNode(true);
+  Object.assign(fly.style, { left: from.left + "px", top: from.top + "px", fontSize: getComputedStyle(rack.children[i]).fontSize, visibility: "visible" });
+  fly.classList.add("cassette--fly");
+  document.body.appendChild(fly);
+  const s = to.width / from.width, dx = to.left - from.left, dy = to.top - from.top;
+  const lift = Math.min(dy, 0) - 70;
+  fly.animate([
+    { transform: "translate(0,0) scale(1) rotate(0)" },
+    { transform: `translate(${dx * 0.15}px, -26px) scale(1.15) rotate(-10deg)`, offset: 0.25 },
+    { transform: `translate(${dx * 0.6}px, ${lift}px) scale(${(1 + s) / 2 + 0.2}) rotate(8deg)`, offset: 0.65 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(0)` },
+  ], { duration: 900, easing: "steps(14)" }).onfinish = () => {
+    fly.remove();
+    src.style.visibility = "";
+    deckCass.style.visibility = "";
+    bbDeck.classList.remove("is-clunk");
+    void bbDeck.offsetWidth;
+    bbDeck.classList.add("is-clunk");
+    burstAt(to.left + to.width / 2, to.top + to.height / 2);
+  };
+}
+function burstAt(x, y) { if (typeof confettiBurst === "function") confettiBurst(x, y, 24); }
+
+window.onTrackChange = (i) => { if (i !== deckIdx) flyIn(i); };
+window.onPlayState = (playing) => {
+  boombox.classList.toggle("is-playing", playing && deckIdx >= 0);
+  document.getElementById("bbPlay").classList.toggle("is-on", playing && deckIdx >= 0);
+};
+
+document.getElementById("bbPlay").addEventListener("click", () => {
+  if (deckIdx < 0) { flyIn(current); }
+  song.play().catch(() => {});
+});
+document.getElementById("bbPause").addEventListener("click", () => song.pause());
+document.getElementById("bbNext").addEventListener("click", () => loadTrack(current + 1, true));
+document.getElementById("bbPrev").addEventListener("click", () => loadTrack(current - 1, true));
+document.getElementById("bbEject").addEventListener("click", () => {
+  if (deckIdx < 0) return;
+  song.pause();
+  const r = deckCass.getBoundingClientRect();
+  const out = deckCass.cloneNode(true);
+  Object.assign(out.style, { left: r.left + "px", top: r.top + "px", fontSize: getComputedStyle(bbDeck).fontSize });
+  out.classList.add("cassette--fly");
+  document.body.appendChild(out);
+  out.animate([{ transform: "none" }, { transform: "translateY(-50px) rotate(-6deg)", opacity: 0 }], { duration: 420, easing: "steps(6)" }).onfinish = () => out.remove();
+  showDeck(-1);
+  window.onPlayState(false);
+});
+showDeck(current);
 
 // ============ Álbum de fotos ============
 const ALBUM_VIDEO = "video/aniversario.mp4";
