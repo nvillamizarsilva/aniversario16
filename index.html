@@ -510,11 +510,31 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
   margin: 4px 0;
 }
 .player__song span { display: inline-block; padding-left: 100%; animation: marquee 9s linear infinite; }
-.player__controls { display: flex; gap: 6px; align-items: center; }
-.player__controls .btn { font-size: 9px; padding: 6px 8px; }
+.player__controls { display: flex; gap: 4px; justify-content: center; }
+.player__controls .btn { font-size: 9px; padding: 6px 7px; }
+.player__controls #playBtn { flex: 1; }
+.player__status { text-align: center; margin-top: 4px; }
+.playlist {
+  list-style: none;
+  margin-top: 4px;
+  border-top: 2px dashed #00ff66;
+  padding-top: 4px;
+  font-size: 17px;
+  text-align: left;
+}
+.playlist li {
+  cursor: pointer;
+  padding: 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.playlist li:hover { background: #003318; }
+.playlist li.is-active { background: #00ff66; color: #000; }
 .player__status { font-size: 16px; color: #ff5fa2; }
 .player.is-min .player__eq,
-.player.is-min .player__song { display: none; }
+.player.is-min .player__song,
+.player.is-min .playlist { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
@@ -623,12 +643,15 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
     </header>
     <div class="player__body">
       <div class="player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <audio id="song" src="musica/arroyito.mp3" loop preload="auto"></audio>
-      <div class="player__song"><span>♪ Fonseca - Arroyito ♪</span></div>
+      <audio id="song" src="musica/arroyito.mp3" preload="auto"></audio>
+      <div class="player__song"><span id="songTitle">♪ Fonseca - Arroyito ♪</span></div>
       <div class="player__controls">
+        <button class="btn" id="prevBtn" title="Anterior" aria-label="Canción anterior">|◄</button>
         <button class="btn" id="playBtn">▶ play</button>
-        <span class="player__status" id="playerStatus">listo ♥</span>
+        <button class="btn" id="nextBtn" title="Siguiente" aria-label="Canción siguiente">►|</button>
       </div>
+      <p class="player__status" id="playerStatus">listo ♥</p>
+      <ol class="playlist" id="playlist"></ol>
     </div>
   </aside>
 
@@ -775,31 +798,65 @@ document.getElementById("closeCard").addEventListener("click", () => {
 });
 
 
-// ============ Música (mp3 local) ============
+// ============ Música (lista de canciones) ============
+const PLAYLIST = [
+  { title: "Fonseca - Arroyito", src: "musica/arroyito.mp3" },
+  { title: "Chino & Nacho - El Poeta", src: "musica/el-poeta.mp3" },
+];
+
 const song = document.getElementById("song");
 const playBtn = document.getElementById("playBtn");
 const playerStatus = document.getElementById("playerStatus");
 const playerBox = document.getElementById("player");
+const songTitle = document.getElementById("songTitle");
+const playlistEl = document.getElementById("playlist");
+let current = 0;
 song.volume = 0.8;
+
+PLAYLIST.forEach((t, i) => {
+  const li = document.createElement("li");
+  li.textContent = `${i + 1}. ${t.title}`;
+  li.addEventListener("click", () => loadTrack(i, true));
+  playlistEl.appendChild(li);
+});
+
+function loadTrack(i, autoplay) {
+  current = (i + PLAYLIST.length) % PLAYLIST.length;
+  song.src = PLAYLIST[current].src;
+  songTitle.textContent = `♪ ${PLAYLIST[current].title} ♪`;
+  [...playlistEl.children].forEach((li, n) => li.classList.toggle("is-active", n === current));
+  if (autoplay) song.play().catch(() => {});
+  syncPlayer();
+}
 
 function syncPlayer() {
   const playing = !song.paused;
   playerBox.classList.toggle("is-playing", playing);
   playBtn.textContent = playing ? "❚❚ pausa" : "▶ play";
-  playerStatus.textContent = playing ? "sonando ♪" : "en pausa";
+  playerStatus.textContent = (playing ? "sonando ♪ " : "en pausa · ") + `${current + 1}/${PLAYLIST.length}`;
 }
 song.addEventListener("play", syncPlayer);
 song.addEventListener("pause", syncPlayer);
+// Al terminar una canción, pasa a la siguiente (y vuelve a empezar la lista)
+song.addEventListener("ended", () => loadTrack(current + 1, true));
+
+document.getElementById("nextBtn").addEventListener("click", () => loadTrack(current + 1, true));
+document.getElementById("prevBtn").addEventListener("click", () => {
+  // Si ya avanzó un poco, "anterior" reinicia la canción actual
+  if (song.currentTime > 3) { song.currentTime = 0; song.play().catch(() => {}); }
+  else loadTrack(current - 1, true);
+});
 
 function startMusic() {
   if (song.paused) song.play().catch(() => {});
 }
 
+loadTrack(0, false);
 // Intenta sonar al entrar (algunos navegadores lo bloquean hasta el primer click)
 song.play().catch(() => {});
 
 const firstInteraction = (e) => {
-  if (e.target.closest && e.target.closest("#playBtn")) return;
+  if (e.target.closest && e.target.closest(".player")) return;
   startMusic();
   removeEventListener("pointerdown", firstInteraction);
   removeEventListener("keydown", firstInteraction);
