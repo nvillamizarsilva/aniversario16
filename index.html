@@ -1357,6 +1357,115 @@ body.game-on { overflow: hidden; }
 }
 .rewind.is-done .rewind__title { animation: blink .5s steps(1) 3; }
 
+/* --- Look ochentero de viaje en el tiempo --- */
+.rewind {
+  overflow: hidden;
+  background: linear-gradient(#05011a 0%, #1c0640 38%, #5a1258 58%, #a8245e 62%, #05011a 62.2%);
+}
+.rewind__sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rewind__sky::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 40% 0;
+  background:
+    radial-gradient(#fff 1px, transparent 1.6px) 0 0 / 70px 70px,
+    radial-gradient(#7df9ff 1px, transparent 1.6px) 35px 22px / 110px 110px;
+  opacity: .55;
+}
+.rewind__glow {
+  position: absolute;
+  left: 50%; bottom: 38%;
+  width: min(110vw, 700px); height: 260px;
+  transform: translate(-50%, 50%);
+  background: radial-gradient(ellipse, rgba(255, 45, 138, .45), transparent 65%);
+}
+.rewind__sun {
+  position: absolute;
+  left: 50%; bottom: 38%;
+  width: min(96vw, 540px);
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  background: linear-gradient(#fff6b3, #ffd23f 22%, #ff8a3d 48%, #ff2d8a 80%);
+  -webkit-mask: linear-gradient(#000 0 30%, transparent 30%), repeating-linear-gradient(#000 0 11px, transparent 11px 17px);
+  mask: linear-gradient(#000 0 30%, transparent 30%), repeating-linear-gradient(#000 0 11px, transparent 11px 17px);
+}
+.rewind__grid {
+  position: absolute;
+  left: -60%; right: -60%; bottom: 0;
+  height: 38%;
+  background: #05011a;
+  border-top: 3px solid #ff2d8a;
+  box-shadow: 0 -6px 26px rgba(255, 45, 138, .9);
+  overflow: hidden;
+}
+.rewind__floor {
+  position: absolute;
+  inset: 0 0 -60% 0;
+  transform: perspective(260px) rotateX(62deg);
+  transform-origin: 50% 0;
+  background:
+    linear-gradient(90deg, rgba(255, 45, 138, .95) 2px, transparent 2px) 50% 0 / 56px 56px,
+    linear-gradient(rgba(0, 229, 255, .9) 2px, transparent 2px) 0 0 / 56px 56px;
+  animation: gridMove 1.4s linear infinite;
+}
+.rewind.is-spinning .rewind__floor { animation-duration: .35s; }
+@keyframes gridMove { to { background-position: 50% 0, 0 56px; } }
+.rewind__grid::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 40%;
+  background: linear-gradient(#05011a, transparent);
+}
+/* estelas de fuego al terminar */
+.rewind__fire {
+  position: absolute;
+  bottom: 0;
+  width: 14px;
+  height: 160%;
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  background: linear-gradient(transparent, #ff2d2d 20%, #ff8a3d 50%, #ffd23f 80%, #fff6b3);
+  box-shadow: 0 0 16px #ff8a3d;
+  opacity: 0;
+}
+.rewind__fire--l { left: 46%; }
+.rewind__fire--r { left: calc(54% - 14px); }
+.rewind.is-done .rewind__fire { animation: fireRun .9s steps(9) forwards, flicker .12s steps(2) .9s infinite; }
+@keyframes fireRun { from { transform: scaleY(0); opacity: 1; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes flicker { 50% { opacity: .75; } 100% { opacity: 1; transform: scaleY(1); } }
+
+.rewind__title, .rewind__sub, .rewind__meter, .rewind__hint, .rewind__spin { position: relative; z-index: 1; }
+.rewind__stage { z-index: 1; filter: drop-shadow(0 0 14px rgba(255, 45, 138, .75)); }
+.rewind__title {
+  font-size: 19px;
+  font-style: italic;
+  transform: skewX(-10deg);
+  color: transparent;
+  background: linear-gradient(#fff6b3 0 30%, #ffd23f 30% 48%, #ff8a3d 48% 68%, #ff2d2d 68%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(2px 2px 0 #5a0a00) drop-shadow(0 0 10px rgba(255, 138, 61, .65));
+}
+.rewind__sub { color: #7df9ff; text-shadow: 0 0 8px #00e5ff; }
+.rewind__hint { color: #ffd1e6; text-shadow: 0 0 6px #ff2d8a; }
+.rewind__hint, .rewind__meter { padding: 5px 10px; background: rgba(5, 1, 26, .78); border-radius: 4px; }
+.rewind__hint:empty { display: none; }
+.rewind__meter { color: #ffd23f; text-shadow: 0 0 6px #ff8a3d; }
+.rewind__bar { border-color: #00e5ff; box-shadow: 0 0 10px #00e5ff; background: #05011a; }
+.rewind__bar i { background: repeating-linear-gradient(90deg, #ff2d8a 0 6px, #ffd23f 6px 8px); box-shadow: 0 0 8px #ff2d8a; }
+.rewind__count {
+  color: #ff3b2f;
+  background: #1a0505;
+  border-color: #8a8299;
+  text-shadow: 0 0 6px #ff3b2f, 0 0 12px #ff3b2f;
+  box-shadow: inset 0 0 0 2px #3a0a0a;
+}
+.rewind__spin { background: linear-gradient(#ff5fa2, #ff2d8a); box-shadow: 0 5px 0 var(--ink), 0 0 14px #ff2d8a; }
+.rewind__skip { z-index: 2; border-color: #7df9ff; color: #7df9ff; }
+
 /* ============ Controles del juego ============ */
 .game__pad {
   position: absolute;
@@ -1486,9 +1595,18 @@ body.game-on { overflow: hidden; }
 
   <!-- Intro: rebobinar el cassette con un lápiz -->
   <div class="rewind" id="rewind">
+    <div class="rewind__sky" aria-hidden="true">
+      <div class="rewind__glow"></div>
+      <div class="rewind__sun"></div>
+      <div class="rewind__grid">
+        <div class="rewind__floor"></div>
+        <i class="rewind__fire rewind__fire--l"></i>
+        <i class="rewind__fire rewind__fire--r"></i>
+      </div>
+    </div>
     <button class="rewind__skip" id="rwSkip">saltar »</button>
-    <p class="rewind__title" id="rwTitle">¡UPS! LA CINTA<br>SE ENREDÓ</p>
-    <p class="rewind__sub" id="rwSub">Rebobínenla girando el lápiz ↻</p>
+    <p class="rewind__title" id="rwTitle">¡REBOBINEN<br>EL TIEMPO!</p>
+    <p class="rewind__sub" id="rwSub">La cinta se enredó... gírenla con el lápiz ↻</p>
     <div class="rewind__stage" id="rwStage">
       <div class="cassette rewind__cass">
         <div class="cassette__label"><span class="cassette__name">♥ 16 años ♥</span></div>
@@ -1568,7 +1686,7 @@ body.game-on { overflow: hidden; }
         <canvas class="pixel-heart" width="13" height="11"></canvas>
         <canvas class="pixel-heart" width="13" height="11"></canvas>
       </div>
-      <p class="start__glow">16 AÑOS DE AMOR<br>¿LISTOS PARA<br>JUGAR?</p>
+      <p class="start__glow">¿LISTOS PARA<br>JUGAR?</p>
       <button class="start__btn" id="startBtn">START<svg class="start__cursor" viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true">
         <path fill="#2b0a3d" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v1h1v2H7v-1H6v-1H5v-1H4v1H3v1H1v1H0z"/>
         <path fill="#fff3a8" d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v1h1v1H7v-1H6v-1H5v-1H4v-1H3v1H2v1H1z"/>
@@ -2925,8 +3043,12 @@ startAlbumAuto();
     if (total > 0.6) ring.classList.add("is-off");
     if (p >= 1) finish();
   }
+  let spinT = 0;
   function spin(d) {
     if (done) return;
+    rw.classList.add("is-spinning");
+    clearTimeout(spinT);
+    spinT = setTimeout(() => rw.classList.remove("is-spinning"), 250);
     angle += d;
     total += Math.abs(d);
     update();
@@ -2936,13 +3058,13 @@ startAlbumAuto();
     done = true;
     holding = false;
     rw.classList.add("is-done");
-    document.getElementById("rwTitle").innerHTML = "¡LISTO! ♥<br>CINTA REBOBINADA";
+    document.getElementById("rwTitle").innerHTML = "¡16 AÑOS<br>ATRÁS! ♥";
     document.getElementById("rwSub").textContent = "su historia está lista para sonar...";
     document.getElementById("rwHint").textContent = "";
     document.getElementById("rwSpin").style.visibility = "hidden";
     const [cx, cy] = center();
     confettiBurst(cx, cy, 90);
-    setTimeout(close, 1900);
+    setTimeout(close, 2400);
   }
   function close() {
     rw.classList.add("is-out");
