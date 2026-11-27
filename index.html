@@ -54,7 +54,8 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
   color: #ffff00;
   font-family: var(--pixel-font);
   font-size: 12px;
-  padding: 8px 0;
+  line-height: 1.6;
+  padding: 16px 0 14px;
   overflow: hidden;
   white-space: nowrap;
   border-bottom: var(--pixel) solid var(--pink);
@@ -423,6 +424,15 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
   margin: 0 auto -8px;
 }
 .card.is-visible .rainbow { animation: rise .9s steps(6) .3s both; }
+.couple {
+  aspect-ratio: 120 / 66;
+  margin: 0 auto 14px;
+  background: #1b1030;
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 5px 5px 0 rgba(43, 10, 61, .35);
+  image-rendering: pixelated;
+}
 @keyframes rise {
   from { clip-path: inset(0 50% 0 50%); }
   to   { clip-path: inset(0 0 0 0); }
@@ -881,11 +891,11 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 /* Estante */
 .rack {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px 4px;
   padding: 10px 6px 8px;
   background:
-    linear-gradient(transparent calc(50% - 4px), #7a4a2a calc(50% - 4px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(transparent calc(33.3% - 4px), #7a4a2a calc(33.3% - 4px) calc(33.3% + 2px), transparent calc(33.3% + 2px) calc(66.6% - 4px), #7a4a2a calc(66.6% - 4px) calc(66.6% + 2px), transparent calc(66.6% + 2px)),
     linear-gradient(#d19a6a, #b07848);
   border: 4px solid #4a2a1a;
   border-radius: 4px;
@@ -900,6 +910,7 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
   border: 0;
   cursor: pointer;
   transition: transform .15s steps(2);
+  font-size: 6.4px;
 }
 .rack__slot:hover { transform: translateY(-4px) rotate(-3deg); }
 .rack__slot.is-out .cassette { opacity: .18; filter: grayscale(1); }
@@ -1193,7 +1204,7 @@ body.game-on { overflow: hidden; }
 /* ============ Reproductor fijo abajo en celular ============ */
 @media (max-width: 600px) {
   .bb-deck { font-size: 6.6px; }
-  .rack__slot { font-size: 4.2px; }
+  .rack__slot { font-size: 5.4px; }
   .bb-keys button { width: 22px; }
   .player__gift { margin: 0 5px 5px; padding: 3px 4px; font-size: 7px; border-width: 2px; }
   .playlist { max-height: none; overflow-y: hidden; }
@@ -1746,7 +1757,7 @@ body.game-on { overflow: hidden; }
       </header>
 
       <div class="window__body card__body">
-        <canvas id="rainbow" class="rainbow" width="64" height="34"></canvas>
+        <canvas id="couple" class="rainbow couple" width="120" height="66" role="img" aria-label="Pixel art de ellos dos, cachete con cachete, con un corazón"></canvas>
 
         <h1 class="title">
           <span>¡FELIZ</span>
@@ -1811,7 +1822,7 @@ body.game-on { overflow: hidden; }
             <span>📼</span>
           </header>
           <div class="mini-win__body mixtape__body">
-            <p class="mixtape__intro"><b>¡Y hay un regalo más!</b><br>Les grabamos un mixtape con 8 canciones de amor ♥</p>
+            <p class="mixtape__intro"><b>¡Y hay un regalo más!</b><br>Les grabamos un mixtape con 9 canciones de amor ♥</p>
 
             <div class="boombox" id="boombox">
               <div class="bb-handle"></div>
@@ -1851,7 +1862,7 @@ body.game-on { overflow: hidden; }
   </main>
 
   <footer class="footer">
-    <span>hecho con ♥ · mejor visto en 800×600</span>
+    <span>hecho con ♥</span>
   </footer>
 
   <!-- Reproductor de música pixel: MUSICA.APP -->
@@ -1859,7 +1870,7 @@ body.game-on { overflow: hidden; }
     <header class="player__bar">
       <span class="player__dots"><i></i><i></i><i></i></span>
       <span class="player__app">REGALO.APP</span>
-      <span class="player__count" id="playerStatus">1/8</span>
+      <span class="player__count" id="playerStatus">1/9</span>
       <button class="player__icon" id="playlistToggle" title="Lista de canciones" aria-label="Ver lista de canciones">≡</button>
       <button class="player__icon" id="playerMin" title="Minimizar" aria-label="Minimizar reproductor">_</button>
     </header>
@@ -1935,43 +1946,137 @@ function drawPattern(canvas, pattern, colors) {
 
 document.querySelectorAll(".pixel-heart").forEach((c) => drawPattern(c, HEART, HEART_COLORS));
 
-// Arcoíris pixelado
-function drawRainbow(canvas) {
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
-  const cx = W / 2, cy = H; // centro abajo
-  const bands = ["#ff3b3b", "#ff9f1c", "#ffe600", "#3ddc84", "#3fa9ff", "#b36bff"];
-  const outer = 31, thick = 3;
+// Pixel art: él y ella, cachete con cachete como en sus selfies
+(function coupleArt() {
+  const cv = document.getElementById("couple");
+  if (!cv) return;
+  const c = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const pat = (rows, cols, ox, oy) => rows.forEach((r, y) => [...r].forEach((ch, x) => { if (cols[ch]) px(ox + x, oy + y, 1, 1, cols[ch]); }));
+  const disc = (cx, cy, r, col) => {
+    for (let dy = -r; dy <= r; dy++) {
+      const w = Math.floor(Math.sqrt(r * r - dy * dy + r * 0.6));
+      px(cx - w, cy + dy, 2 * w + 1, 1, col);
+    }
+  };
+  const inDisc = (dx, dy, r) => dx * dx + dy * dy <= r * r + r * 0.6;
+  const HAIR = "#7a4a2a", HAIR_L = "#b07a48";
+  const K = "#2b1a22", SKIN = "#f4c9a4", SKIN_D = "#e0a882", BLUSH = "#ff8f9e", WHITE = "#ffffff";
 
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const r = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      const band = Math.floor((outer - r) / thick);
-      if (band >= 0 && band < bands.length) {
-        ctx.fillStyle = bands[band];
-        ctx.fillRect(x, y, 1, 1);
-      }
+  function torso(cx, top, col, shade, w) {
+    const half = w / 2;
+    for (let y = top; y < H; y++) {
+      const t = y - top;
+      const hw = t === 0 ? half - 4 : t === 1 ? half - 2 : t === 2 ? half - 1 : half;
+      px(cx - hw - 1, y, hw * 2 + 2, 1, K);
+      px(cx - hw, y, hw * 2, 1, col);
+      px(cx + hw - 3, y, 3, 1, shade);
     }
   }
 
-  // Nubecitas en los extremos
-  const CLOUD = [
-    "..KKKK......",
-    ".KWWWWK.KK..",
-    "KWWWWWWKWWK.",
-    "KWWWWWWWWWWK",
-    ".KKKKKKKKKK.",
+  // ÉL: pelo corto canoso a los lados, sonrisa grande, camiseta roja
+  function himBody(cx) {
+    px(cx - 3, 36, 6, 4, SKIN_D);
+    torso(cx, 39, "#e8364a", "#b81f33", 26);
+    px(cx - 4, 39, 8, 2, "#b81f33"); // cuello de la camiseta
+  }
+  function himHead(cx, cy) {
+    disc(cx, cy, 12, K);
+    disc(cx, cy, 11, SKIN);
+    // orejas
+    px(cx - 14, cy, 2, 5, K); px(cx - 13, cy + 1, 2, 3, SKIN);
+    px(cx + 12, cy, 2, 5, K); px(cx + 11, cy + 1, 2, 3, SKIN);
+    // pelo corto castaño (como el de ella)
+    for (let dy = -12; dy <= 2; dy++) for (let dx = -12; dx <= 12; dx++) {
+      if (!inDisc(dx, dy, 12)) continue;
+      const top = dy <= -6 + (Math.abs(dx) >= 6 ? 1 : 0);
+      const side = Math.abs(dx) >= 10 && dy <= 0;
+      if (top || side) px(cx + dx, cy + dy, 1, 1, (dx * 3 + dy) % 5 === 0 ? HAIR_L : HAIR);
+    }
+    for (let k = 0; k < 9; k++) px(cx - 8 + k * 2, cy - 13 + (k % 2), 1, 1, HAIR); // pelito parado
+    // cejas
+    px(cx - 7, cy - 3, 4, 1, "#5a321a"); px(cx + 3, cy - 3, 4, 1, "#5a321a");
+    // ojos sonrientes
+    px(cx - 7, cy, 3, 1, K); px(cx - 8, cy + 1, 1, 1, K); px(cx - 4, cy + 1, 1, 1, K);
+    px(cx + 4, cy, 3, 1, K); px(cx + 3, cy + 1, 1, 1, K); px(cx + 7, cy + 1, 1, 1, K);
+    // cachetes
+    px(cx - 9, cy + 3, 3, 1, BLUSH); px(cx + 6, cy + 3, 3, 1, BLUSH);
+    // sonrisa grande con dientes
+    px(cx - 4, cy + 5, 9, 1, K);
+    px(cx - 3, cy + 6, 1, 1, K); px(cx - 2, cy + 6, 5, 1, WHITE); px(cx + 3, cy + 6, 1, 1, K);
+    px(cx - 2, cy + 7, 5, 1, K);
+    px(cx - 5, cy + 4, 1, 1, K); px(cx + 5, cy + 4, 1, 1, K);
+  }
+
+  // ELLA: pelo largo castaño, blusa rosada, aretes dorados
+  function herBackHair(cx, cy) {
+    disc(cx, cy - 1, 13, K);
+    disc(cx, cy - 1, 12, HAIR);
+    px(cx - 14, cy, 28, 22, K);
+    px(cx - 13, cy, 26, 22, HAIR);
+    for (let k = 0; k < 5; k++) px(cx - 12 + k * 6, cy + 4 + (k % 2) * 3, 1, 12, HAIR_L);
+  }
+  function herBody(cx) {
+    px(cx - 3, 36, 6, 4, SKIN_D);
+    torso(cx, 39, "#ffb6d9", "#ff8fc0", 24);
+    px(cx - 3, 40, 6, 1, "#ffd23f"); px(cx, 41, 1, 1, "#ffd23f"); // collar
+  }
+  function herHead(cx, cy, f) {
+    disc(cx, cy, 11, SKIN);
+    // flequillo / pelo arriba con raya al lado
+    for (let dy = -11; dy <= 5; dy++) for (let dx = -11; dx <= 11; dx++) {
+      if (!inDisc(dx, dy, 11)) continue;
+      const bangs = dy <= -5 - (dx > 2 ? 1 : 0) + (dx < -4 ? 1 : 0);
+      const sides = Math.abs(dx) >= 9 && dy <= 5;
+      if (bangs || sides) px(cx + dx, cy + dy, 1, 1, (dx * 3 + dy) % 5 === 0 ? HAIR_L : HAIR);
+    }
+    // aretes
+    px(cx - 11, cy + 5, 1, 2, "#ffd23f"); px(cx + 10, cy + 5, 1, 2, "#ffd23f");
+    // ojos
+    if (f % 46 > 43) { px(cx - 7, cy + 1, 3, 1, K); px(cx + 4, cy + 1, 3, 1, K); }
+    else {
+      px(cx - 6, cy - 1, 2, 3, K); px(cx - 6, cy - 1, 1, 1, WHITE);
+      px(cx + 4, cy - 1, 2, 3, K); px(cx + 4, cy - 1, 1, 1, WHITE);
+      px(cx - 7, cy - 2, 1, 1, K); px(cx + 6, cy - 2, 1, 1, K); // pestañas
+    }
+    // cachetes y sonrisa
+    px(cx - 9, cy + 3, 3, 1, BLUSH); px(cx + 6, cy + 3, 3, 1, BLUSH);
+    px(cx - 2, cy + 6, 5, 1, "#c2185b");
+    px(cx - 3, cy + 5, 1, 1, "#c2185b"); px(cx + 3, cy + 5, 1, 1, "#c2185b");
+  }
+
+  const HEART_S = [".RR.RR.", "RWRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R..."];
+  const HEART_B = [".RRR.RRR.", "RWWRRRRRR", "RWRRRRRRR", "RRRRRRRRR", ".RRRRRRR.", "..RRRRR..", "...RRR...", "....R...."];
+  const SPARKS = [
+    [14, 8, 2, 0], [26, 4, 1, 1], [36, 10, 1, 0], [44, 3, 1, 1], [76, 3, 1, 1], [86, 10, 1, 0], [96, 4, 1, 1], [106, 9, 2, 0],
+    [10, 24, 1, 1], [110, 24, 1, 1], [16, 40, 1, 0], [104, 40, 2, 1], [8, 54, 1, 1], [112, 56, 1, 0],
   ];
-  const cloudColors = { K: "#7b6b8f", W: "#ffffff" };
-  const draw = (ox, oy) => {
-    CLOUD.forEach((row, y) => [...row].forEach((c, x) => {
-      if (cloudColors[c]) { ctx.fillStyle = cloudColors[c]; ctx.fillRect(ox + x, oy + y, 1, 1); }
-    }));
-  };
-  draw(0, H - 5);
-  draw(W - 12, H - 5);
-}
-drawRainbow(document.getElementById("rainbow"));
+  function sparkle(x, y, s, col, on) {
+    if (!on) { px(x, y, 1, 1, "#3a2a55"); return; }
+    px(x, y, 1, 1, col);
+    for (let i = 1; i <= s; i++) { px(x - i, y, 1, 1, col); px(x + i, y, 1, 1, col); px(x, y - i, 1, 1, col); px(x, y + i, 1, 1, col); }
+  }
+
+  let f = 0;
+  function draw() {
+    c.fillStyle = "#1b1030";
+    c.fillRect(0, 0, W, H);
+    SPARKS.forEach(([x, y, s, k], i) => sparkle(x, y, s, k ? "#ff8fc0" : "#5fd35f", (f + i * 3) % 12 < 8));
+    const HX = 48, SX = 72, HY = 25;
+    herBackHair(SX, HY);
+    himBody(HX);
+    herBody(SX);
+    himHead(HX, HY);
+    herHead(SX, HY, f);
+    // corazón que late encima de los dos
+    if (f % 8 < 4) pat(HEART_B, { R: "#ff3d6f", W: "#ffb3bb" }, 56, 1);
+    else pat(HEART_S, { R: "#ff3d6f", W: "#ffb3bb" }, 57, 2);
+    f++;
+  }
+  draw();
+  setInterval(() => { if (card.classList.contains("is-visible")) draw(); }, 140);
+})();
 
 // ============ Confeti ============
 const layer = document.getElementById("confetti-layer");
@@ -2055,6 +2160,7 @@ const PLAYLIST = [
   { title: "Felipe Peláez - Loco", short: "Loco", src: "musica/loco.mp3", art: 5 },
   { title: "Juan Luis Guerra - Mi Bendición", short: "Mi Bendición", src: "musica/mi-bendicion.mp3", art: 6 },
   { title: "Juanes - Para Tu Amor", short: "Para Tu Amor", src: "musica/para-tu-amor.mp3", art: 7 },
+  { title: "ChocQuibTown - Hasta El Techo", short: "Hasta El Techo", src: "musica/hasta-el-techo.mp3", art: 3 },
 ];
 
 const song = document.getElementById("song");
@@ -2809,7 +2915,7 @@ skipBtn.addEventListener("click", () => {
 // ============ Mixtape: escoger un cassette y ponerlo en la grabadora ============
 const CASS_COLORS = [
   ["#3fa9ff", "#5fbf7a"], ["#b98cff", "#ff8fc0"], ["#ffb000", "#ff3d7f"], ["#ff2d6f", "#ffd23f"],
-  ["#5b3fd6", "#ffd23f"], ["#ffd23f", "#ff3d9a"], ["#8fc4ff", "#fff6b3"], ["#a3123f", "#5fbf7a"],
+  ["#5b3fd6", "#ffd23f"], ["#ffd23f", "#ff3d9a"], ["#8fc4ff", "#fff6b3"], ["#a3123f", "#5fbf7a"], ["#3ddc84", "#ff3d9a"],
 ];
 const boombox = document.getElementById("boombox");
 const bbDeck = document.getElementById("bbDeck");
