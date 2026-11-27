@@ -782,7 +782,10 @@ function onYouTubeIframeAPIReady() {
       onStateChange: (e) => {
         isPlaying = e.data === YT.PlayerState.PLAYING;
         playBtn.textContent = isPlaying ? "❚❚ pausa" : "▶ play";
-        playerStatus.textContent = isPlaying ? "sonando ♪" : "en pausa";
+        playerStatus.textContent = isPlaying ? "sonando ♪"
+          : e.data === YT.PlayerState.PAUSED ? "en pausa"
+          : e.data === YT.PlayerState.ENDED ? "terminó ♥"
+          : "iniciando...";
       },
       onError: () => { playerStatus.textContent = "no disponible"; },
     },
@@ -793,6 +796,7 @@ function startMusic() {
   if (ytPlayer && ytPlayer.playVideo && !isPlaying) {
     ytPlayer.unMute();
     ytPlayer.playVideo();
+    playerStatus.textContent = "iniciando...";
   }
 }
 
